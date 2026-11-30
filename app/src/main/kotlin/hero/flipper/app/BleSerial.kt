@@ -17,12 +17,14 @@ import hero.flipper.kit.FlipperLog
 import hero.flipper.kit.FlipperSerial
 import hero.flipper.kit.FlipperTransport
 import java.util.UUID
+import java.util.concurrent.atomic.AtomicBoolean
 import kotlinx.coroutines.CompletableDeferred
-import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.channels.Channel
-import kotlinx.coroutines.flow.receiveAsFlow
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.receiveAsFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withTimeout
@@ -48,20 +50,24 @@ class BleSerialTransport(
     context: Context,
     device: BluetoothDevice,
 ) : FlipperTransport {
-    private val incomingChannel = Channel<ByteArray>(Channel.BUFFERED)
+    private val incomingChannel = Channel<ByteArray>(Channel.UNLIMITED)
     override val incoming: Flow<ByteArray> = incomingChannel.receiveAsFlow()
     private val credits = CreditWindow()
     private val writeMutex = Mutex()
     private val ready = CompletableDeferred<Unit>()
-    private var mtu = 20
-    @Volatile private var closed = false
-    private var serialWrite: BluetoothGattCharacteristic? = null
-    private var pendingWrite: CompletableDeferred<Unit>? = null
     private val creditUpdates = MutableStateFlow(0L)
-    private var gatt: BluetoothGatt? = null
-    private var pendingRead: BluetoothGattCharacteristic? = null
-    private var readNotificationsEnabled = false
-    private var flowCreditsSeen = false
+    private val disconnectedNotified = AtomicBoolean(false)
+
+    @Volatile private var mtu = 20
+    @Volatile private var closed = false
+    @Volatile private var serialWrite: BluetoothGattCharacteristic? = null
+    @Volatile private var pendingWrite: CompletableDeferred<Unit>? = null
+    @Volatile private var gatt: BluetoothGatt? = null
+    @Volatile private var pendingRead: BluetoothGattCharacteristic? = null
+    @Volatile private var readNotificationsEnabled = false
+    @Volatile private var flowCreditsSeen = false
+    @Volatile private var initialFlowReadPending = false
+
     var onDisconnected: (() -> Unit)? = null
 
     private val callback = object : BluetoothGattCallback() {
@@ -69,20 +75,24 @@ class BleSerialTransport(
             trace("connection status=$status state=$newState")
             if (status != BluetoothGatt.GATT_SUCCESS) {
                 fail(IllegalStateException("connection failed $status"))
-                onDisconnected?.invoke()
+                notifyDisconnected()
             } else if (newState == BluetoothProfile.STATE_CONNECTED) {
                 if (!gatt.requestMtu(247) && !gatt.discoverServices()) {
                     fail(IllegalStateException("service discovery could not start"))
                 }
             } else if (newState == BluetoothProfile.STATE_DISCONNECTED) {
                 fail(IllegalStateException("disconnected"))
-                onDisconnected?.invoke()
+                notifyDisconnected()
             }
         }
 
         override fun onMtuChanged(gatt: BluetoothGatt, mtu: Int, status: Int) {
-            if (status == BluetoothGatt.GATT_SUCCESS) this@BleSerialTransport.mtu = mtu - 3
-            if (!gatt.discoverServices()) fail(IllegalStateException("service discovery could not start"))
+            if (status == BluetoothGatt.GATT_SUCCESS && mtu > 3) {
+                this@BleSerialTransport.mtu = mtu - 3
+            }
+            if (!gatt.discoverServices()) {
+                fail(IllegalStateException("service discovery could not start"))
+            }
         }
 
         override fun onServicesDiscovered(gatt: BluetoothGatt, status: Int) {
@@ -102,6 +112,7 @@ class BleSerialTransport(
             FlipperSerial.refuseStatusWrite(write.uuid.toString())
             serialWrite = write
             pendingRead = read
+            initialFlowReadPending = false
             enableNotify(gatt, flow)
         }
 
@@ -119,12 +130,18 @@ class BleSerialTransport(
                 }
                 FlipperSerial.serialRead -> {
                     readNotificationsEnabled = true
-                    val flow = gatt.getService(UUID.fromString(FlipperSerial.service))
-                        ?.getCharacteristic(UUID.fromString(FlipperSerial.flowControl))
-                    if (flow == null || !gatt.readCharacteristic(flow)) {
-                        fail(IllegalStateException("could not read flow control"))
-                    } else if (flowCreditsSeen && !ready.isCompleted) {
-                        ready.complete(Unit)
+                    if (flowCreditsSeen) {
+                        if (!ready.isCompleted) ready.complete(Unit)
+                        return
+                    }
+                    if (!initialFlowReadPending) {
+                        initialFlowReadPending = true
+                        val flow = gatt.getService(UUID.fromString(FlipperSerial.service))
+                            ?.getCharacteristic(UUID.fromString(FlipperSerial.flowControl))
+                        if (flow == null || !gatt.readCharacteristic(flow)) {
+                            initialFlowReadPending = false
+                            fail(IllegalStateException("could not read flow control"))
+                        }
                     }
                 }
             }
@@ -140,6 +157,7 @@ class BleSerialTransport(
         }
 
         override fun onCharacteristicRead(gatt: BluetoothGatt, characteristic: BluetoothGattCharacteristic, value: ByteArray, status: Int) {
+            initialFlowReadPending = false
             trace("read characteristic=${characteristic.uuid} status=$status bytes=${value.size}")
             if (status == BluetoothGatt.GATT_SUCCESS) onValue(characteristic, value)
             else fail(IllegalStateException("flow control read failed $status"))
@@ -147,6 +165,7 @@ class BleSerialTransport(
 
         @Deprecated("legacy callback")
         override fun onCharacteristicRead(gatt: BluetoothGatt, characteristic: BluetoothGattCharacteristic, status: Int) {
+            initialFlowReadPending = false
             trace("legacy read characteristic=${characteristic.uuid} status=$status bytes=${characteristic.value?.size ?: 0}")
             if (status == BluetoothGatt.GATT_SUCCESS) onValue(characteristic, characteristic.value ?: return)
             else fail(IllegalStateException("flow control read failed $status"))
@@ -192,7 +211,8 @@ class BleSerialTransport(
         closed = true
         ready.completeExceptionally(IllegalStateException("closed"))
         pendingWrite?.completeExceptionally(IllegalStateException("closed"))
-        creditUpdates.value++
+        pendingWrite = null
+        creditUpdates.update { it + 1 }
         incomingChannel.close()
         runCatching { gatt?.disconnect() }
         gatt?.close()
@@ -203,13 +223,13 @@ class BleSerialTransport(
         when (characteristic.uuid.toString().lowercase()) {
             FlipperSerial.serialRead -> if (incomingChannel.trySend(value.copyOf()).isFailure) {
                 fail(IllegalStateException("Bluetooth receive buffer overflow"))
-                onDisconnected?.invoke()
+                notifyDisconnected()
             }
             FlipperSerial.flowControl -> {
                 synchronized(credits) {
                     credits.onNotification(value)
-                    creditUpdates.value++
                 }
+                creditUpdates.update { it + 1 }
                 flowCreditsSeen = true
                 if (readNotificationsEnabled && !ready.isCompleted) ready.complete(Unit)
                 FlipperLog.log { "flow control free space = ${credits.free()}" }
@@ -233,18 +253,22 @@ class BleSerialTransport(
         FlipperSerial.refuseStatusWrite(characteristic.uuid.toString())
         val done = CompletableDeferred<Unit>()
         pendingWrite = done
-        val started = if (Build.VERSION.SDK_INT >= 33) {
-            active.writeCharacteristic(characteristic, chunk, BluetoothGattCharacteristic.WRITE_TYPE_DEFAULT) == BluetoothStatusCodes.SUCCESS
-        } else {
-            characteristic.writeType = BluetoothGattCharacteristic.WRITE_TYPE_DEFAULT
-            characteristic.value = chunk
-            active.writeCharacteristic(characteristic)
+        try {
+            val started = if (Build.VERSION.SDK_INT >= 33) {
+                active.writeCharacteristic(characteristic, chunk, BluetoothGattCharacteristic.WRITE_TYPE_DEFAULT) == BluetoothStatusCodes.SUCCESS
+            } else {
+                @Suppress("DEPRECATION")
+                characteristic.writeType = BluetoothGattCharacteristic.WRITE_TYPE_DEFAULT
+                @Suppress("DEPRECATION")
+                characteristic.value = chunk
+                @Suppress("DEPRECATION")
+                active.writeCharacteristic(characteristic)
+            }
+            if (!started) throw IllegalStateException("write rejected")
+            withTimeout(10_000) { done.await() }
+        } finally {
+            if (pendingWrite === done) pendingWrite = null
         }
-        if (!started) {
-            pendingWrite = null
-            throw IllegalStateException("write rejected")
-        }
-        withTimeout(10_000) { done.await() }
     }
 
     private fun enableNotify(gatt: BluetoothGatt, characteristic: BluetoothGattCharacteristic) {
@@ -264,8 +288,16 @@ class BleSerialTransport(
                 fail(IllegalStateException("notification request failed"))
             }
         } else {
+            @Suppress("DEPRECATION")
             descriptor.value = subscription
+            @Suppress("DEPRECATION")
             if (!gatt.writeDescriptor(descriptor)) fail(IllegalStateException("notification request failed"))
+        }
+    }
+
+    private fun notifyDisconnected() {
+        if (disconnectedNotified.compareAndSet(false, true)) {
+            onDisconnected?.invoke()
         }
     }
 
@@ -277,7 +309,8 @@ class BleSerialTransport(
         closed = true
         if (!ready.isCompleted) ready.completeExceptionally(error)
         pendingWrite?.completeExceptionally(error)
-        creditUpdates.value++
+        pendingWrite = null
+        creditUpdates.update { it + 1 }
         incomingChannel.close(error)
     }
 

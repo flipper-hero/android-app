@@ -1,39 +1,50 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="k16431a95976e" formatted="false">"Ya hay otra operación de Marauder en curso"</string>
-    <string name="k41b4f6a3e61e">"Activar el modo engagement (%1$s)%2$s"</string>
-    <string name="kbfddfe24d657" formatted="false">"Activar el modo engagement..."</string>
-    <string name="k396932526642" formatted="false">"los scripts de Bad KB se inician sin que nadie pulse Run"</string>
-    <string name="kca09c54bff74" formatted="false">"Capacidades"</string>
-    <string name="k06114a8ade22">"Compilar las últimas %1$s entradas de auditoría en un informe de engagement"</string>
-    <string name="k4db432feeef9" formatted="false">"Desactivar el modo engagement"</string>
-    <string name="k5a0f06c6e948">"Poner el pin GPIO %1$s a %2$s"</string>
-    <string name="ked371761db85" formatted="false">"Terminar el modo engagement"</string>
-    <string name="k331ff05d9dc3" formatted="false">"Termina el modo engagement; el agente vuelve a preguntar."</string>
-    <string name="k5a63bb5966d4" formatted="false">"Engagement activo"</string>
-    <string name="kf68d25d8f480" formatted="false">"Modo engagement"</string>
-    <string name="k9cf579277ea7" formatted="false">"El modo engagement está desactivado."</string>
-    <string name="k0ddb74423644" formatted="false">"Exportar informe"</string>
-    <string name="k10b781509d0d" formatted="false">"Para engagements autorizados: pre aprueba las acciones de esta sesión para que el agente trabaje sin un aviso por paso. Las rutas bloqueadas siguen bloqueadas, todo queda en el registro y se desactiva al desconectar o reiniciar la app. El agente puede pedirlo en el chat, pero solo tú lo confirmas."</string>
-    <string name="k427e61efef36" formatted="false">"Mantén pulsado para activar"</string>
-    <string name="k44999b07787e" formatted="false">"Parámetros de Marauder no válidos"</string>
-    <string name="kfd09524ab782" formatted="false">"Marauder no aceptó el objetivo seleccionado"</string>
-    <string name="k0eadefa12b6d" formatted="false">"Los comandos sin procesar llegan a todo lo que expone el firmware, incluidas rutas que las herramientas normales protegen. Los scripts de Bad KB iniciados teclean en la máquina donde esté conectado el Flipper."</string>
-    <string name="k3fef64768db0" formatted="false">"Comandos sin procesar (rpc_raw)"</string>
-    <string name="k1455ff1dcd07">"Leer el nivel del pin GPIO %1$s"</string>
-    <string name="k1e9aad06e6b7">"Ejecutar la operación de Marauder %1$s"</string>
-    <string name="kf82fad3f3930" formatted="false">"Ejecutar acciones sin avisos"</string>
-    <string name="k68b9e08b8b86" formatted="false">"Nota de alcance, p. ej. cliente o lugar"</string>
-    <string name="kfa8f03871d20">"Enviar el comando sin procesar %1$s"</string>
-    <string name="k4612691534be">"Poner el pin GPIO %1$s como entrada"</string>
-    <string name="kc2b6424fe779">"Poner el pin GPIO %1$s como salida"</string>
-    <string name="kd60c4751fe70" formatted="false">"Iniciar scripts de Bad KB (badusb_execute)"</string>
-    <string name="k6823e38a98a3">"Iniciar el script de Bad KB %1$s en el Flipper ahora"</string>
-    <string name="k9f9d538ba036">"controla el pin GPIO %1$s del conector de expansión"</string>
-    <string name="kecefc54e7273" formatted="false">"termina el modo engagement; el agente vuelve a preguntar"</string>
-    <string name="k7aaa79284851">"pone %1$s en el pin GPIO %2$s"</string>
-    <string name="kb1c74918feaa" formatted="false">"los comandos sin procesar pueden llegar a todo lo que expone el firmware"</string>
-    <string name="k13b482620026">"lee el pin GPIO %1$s, no cambia nada"</string>
-    <string name="k71762ffac238">"reconfigura el pin GPIO %1$s del conector de expansión"</string>
-    <string name="k924c166ef159" formatted="false">"envía un comando sin procesar que se salta las comprobaciones normales de las herramientas"</string>
+    <string name="fh_another_marauder_operation_is_running_1643" formatted="false">"Ya hay otra operación de Marauder en curso"</string>
+    <string name="fh_arm_engagement_mode_41b4">"Activar el modo engagement (%1$s)%2$s"</string>
+    <string name="fh_arm_engagement_mode_bfdd" formatted="false">"Activar el modo engagement..."</string>
+    <string name="fh_armed_1745">"Activado (%1$s)"</string>
+    <string name="fh_bad_kb_scripts_start_without_anyone_pressing_run_3969" formatted="false">"los scripts de Bad KB se inician sin que nadie pulse Run"</string>
+    <string name="fh_capabilities_ca09" formatted="false">"Capacidades"</string>
+    <string name="fh_compile_the_last_lld_audit_entries_into_an_engag_0611">"Compilar las últimas %1$s entradas de auditoría en un informe de engagement"</string>
+    <string name="fh_disarm_f26d" formatted="false">"Desactivar"</string>
+    <string name="fh_disarm_engagement_mode_4db4" formatted="false">"Desactivar el modo engagement"</string>
+    <string name="fh_drive_gpio_pin_5a0f">"Poner el pin GPIO %1$s a %2$s"</string>
+    <string name="fh_engaged_3f4a" formatted="false">"EN CURSO"</string>
+    <string name="fh_end_engagement_mode_ed37" formatted="false">"Terminar el modo engagement"</string>
+    <string name="fh_ends_engagement_mode_the_agent_asks_again_331f" formatted="false">"Termina el modo engagement; el agente vuelve a preguntar."</string>
+    <string name="fh_engagement_active_5a63" formatted="false">"Engagement activo"</string>
+    <string name="fh_engagement_mode_f68d" formatted="false">"Modo engagement"</string>
+    <string name="fh_engagement_mode_is_off_9cf5" formatted="false">"El modo engagement está desactivado."</string>
+    <string name="fh_export_report_0ddb" formatted="false">"Exportar informe"</string>
+    <string name="fh_for_authorized_engagements_pre_approves_actions_10b7" formatted="false">"Para engagements autorizados: pre aprueba las acciones de esta sesión para que el agente trabaje sin un aviso por paso. Las rutas bloqueadas siguen bloqueadas, todo queda en el registro y se desactiva al desconectar o reiniciar la app. El agente puede pedirlo en el chat, pero solo tú lo confirmas."</string>
+    <string name="fh_hold_to_arm_427e" formatted="false">"Mantén pulsado para activar"</string>
+    <string name="fh_invalid_marauder_parameters_4499" formatted="false">"Parámetros de Marauder no válidos"</string>
+    <string name="fh_marauder_did_not_accept_the_selected_target_fd09" formatted="false">"Marauder no aceptó el objetivo seleccionado"</string>
+    <string name="fh_raw_commands_can_reach_anything_the_firmware_exp_0ead" formatted="false">"Los comandos sin procesar llegan a todo lo que expone el firmware, incluidas rutas que las herramientas normales protegen. Los scripts de Bad KB iniciados teclean en la máquina donde esté conectado el Flipper."</string>
+    <string name="fh_raw_device_commands_rpc_raw_3fef" formatted="false">"Comandos sin procesar (rpc_raw)"</string>
+    <string name="fh_read_the_level_of_gpio_pin_1455">"Leer el nivel del pin GPIO %1$s"</string>
+    <string name="fh_run_marauder_operation_1e9a">"Ejecutar la operación de Marauder %1$s"</string>
+    <string name="fh_run_actions_without_prompts_f82f" formatted="false">"Ejecutar acciones sin avisos"</string>
+    <string name="fh_scope_4651" formatted="false">"Alcance"</string>
+    <string name="fh_scope_note_e_g_client_name_or_location_68b9" formatted="false">"Nota de alcance, p. ej. cliente o lugar"</string>
+    <string name="fh_send_the_raw_device_command_fa8f">"Enviar el comando sin procesar %1$s"</string>
+    <string name="fh_set_gpio_pin_to_input_4612">"Poner el pin GPIO %1$s como entrada"</string>
+    <string name="fh_set_gpio_pin_to_output_c2b6">"Poner el pin GPIO %1$s como salida"</string>
+    <string name="fh_shown_on_the_banner_and_given_to_the_agent_so_it_213e" formatted="false">"Se muestra en la pancarta y se da al agente, para que sepa qué está dentro del alcance."</string>
+    <string name="fh_start_bad_kb_scripts_badusb_execute_d60c" formatted="false">"Iniciar scripts de Bad KB (badusb_execute)"</string>
+    <string name="fh_start_the_bad_kb_script_on_the_flipper_now_6823">"Iniciar el script de Bad KB %1$s en el Flipper ahora"</string>
+    <string name="fh_the_agent_runs_actions_without_asking_scope_c12b">"El agente ejecuta acciones sin preguntar. Alcance: %1$s"</string>
+    <string name="fh_the_agent_runs_actions_without_asking_stay_in_sc_e413" formatted="false">"El agente ejecuta acciones sin preguntar. Mantente dentro del alcance."</string>
+    <string name="fh_captures_nearby_wi_fi_traffic_61ae" formatted="false">"captura el tráfico Wi-Fi cercano"</string>
+    <string name="fh_drives_gpio_pin_from_the_expansion_header_9f9d">"controla el pin GPIO %1$s del conector de expansión"</string>
+    <string name="fh_ends_engagement_mode_the_agent_asks_again_ecef" formatted="false">"termina el modo engagement; el agente vuelve a preguntar"</string>
+    <string name="fh_engaged_325e" formatted="false">"engagement"</string>
+    <string name="fh_puts_on_gpio_pin_7aaa">"pone %1$s en el pin GPIO %2$s"</string>
+    <string name="fh_raw_device_commands_can_reach_anything_the_firmw_b1c7" formatted="false">"los comandos sin procesar pueden llegar a todo lo que expone el firmware"</string>
+    <string name="fh_reads_gpio_pin_changes_nothing_13b4">"lee el pin GPIO %1$s, no cambia nada"</string>
+    <string name="fh_reconfigures_gpio_pin_on_the_expansion_header_7176">"reconfigura el pin GPIO %1$s del conector de expansión"</string>
+    <string name="fh_sends_a_raw_device_command_that_bypasses_the_nor_924c" formatted="false">"envía un comando sin procesar que se salta las comprobaciones normales de las herramientas"</string>
+    <string name="fh_starts_a_wi_fi_scan_e611" formatted="false">"inicia un análisis de redes Wi-Fi"</string>
+    <string name="fh_types_a_keystroke_injection_script_into_the_conn_516f" formatted="false">"teclea por su cuenta un script de inyección de teclas en la máquina conectada"</string>
 </resources>

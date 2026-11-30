@@ -35,7 +35,7 @@ object FlipperPath {
 
 /** Path policy shared by the device API and the agent. Blocked paths never leave the phone. */
 object FlipperGuards {
-    private val blockedRoots = listOf("/int")
+    private val blockedRoots = listOf("/int", "/any")
     private val sensitiveExtensions = setOf("key", "pem", "priv", "secret", "p12")
 
     fun extension(path: String): String = path.substringAfterLast('.', "").lowercase()

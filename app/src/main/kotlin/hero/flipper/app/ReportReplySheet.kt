@@ -11,6 +11,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import hero.flipper.app.ui.HeroCardBg
 import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -24,7 +25,7 @@ internal fun ReportReplySheet(model: HeroModel, reply: ReportedReply, onDismiss:
     var sending by remember { mutableStateOf(false) }
     var sent by remember { mutableStateOf(false) }
     var failed by remember { mutableStateOf(false) }
-    ModalBottomSheet(onDismissRequest = { if (!sending) onDismiss() }) {
+    ModalBottomSheet(onDismissRequest = { if (!sending) onDismiss() }, containerColor = HeroCardBg) {
         Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).imePadding().padding(20.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Text(context.getString(if (sent) R.string.report_sent else R.string.report_reply), fontSize = 22.sp)

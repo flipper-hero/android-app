@@ -1,6 +1,6 @@
 package hero.flipper.app.nav
 
-enum class RiskLevel { Low, Medium, High, Blocked }
+import hero.flipper.agent.RiskLevel
 
 enum class ConfirmControl { None, Allow, Hold }
 

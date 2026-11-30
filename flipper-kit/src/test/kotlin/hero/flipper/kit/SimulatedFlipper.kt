@@ -220,22 +220,10 @@ class SimulatedFlipper(files: Map<String, String> = emptyMap()) {
     }
 }
 
-/** Gzip a tar the way the iOS tests do: raw deflate between a fixed header and an 8-byte trailer. */
+/** Gzip a tar with proper RFC 1952 headers and CRC32/ISIZE trailer. */
 fun gzipRaw(data: ByteArray): ByteArray {
-    val deflater = Deflater(Deflater.DEFAULT_COMPRESSION, true)
-    deflater.setInput(data)
-    deflater.finish()
-    val body = java.io.ByteArrayOutputStream()
-    val buf = ByteArray(8192)
-    while (!deflater.finished()) {
-        val n = deflater.deflate(buf)
-        if (n > 0) body.write(buf, 0, n)
-    }
-    deflater.end()
     val out = java.io.ByteArrayOutputStream()
-    out.write(byteArrayOf(0x1F, 0x8B.toByte(), 8, 0, 0, 0, 0, 0, 0, 0xFF.toByte()))
-    out.write(body.toByteArray())
-    out.write(ByteArray(8))
+    java.util.zip.GZIPOutputStream(out).use { it.write(data) }
     return out.toByteArray()
 }
 

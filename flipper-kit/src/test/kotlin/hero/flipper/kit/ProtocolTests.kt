@@ -719,4 +719,62 @@ class PackageTests {
             FirmwareUpdatePackage.parse("x", TarGz.extract(noManifest))
         }
     }
+
+    @Test
+    fun guardsBlockAnyAndNameRejectsUnicode() {
+        assertTrue(FlipperGuards.blockedRoot("/any/secret"))
+        assertTrue(FlipperGuards.blockedRoot("/any"))
+        assertFailsWith<FlipperName.NameError.InvalidCharacters> {
+            FlipperName.validate("äbcd")
+        }
+    }
+
+    @Test
+    fun tarGzRejectsBadChecksumNegativeSizeAndSortsPackageDeterministically() {
+        val gz = packageBytes()
+        val corrupted = gz.copyOf().also { it[it.lastIndex] = (it[it.lastIndex].toInt() xor 0xFF).toByte() }
+        assertFailsWith<TarGz.ArchiveError.Corrupt> {
+            TarGz.extract(corrupted)
+        }
+
+        val badHeader = tarHeader("bad.bin", 0, directory = false)
+        "-0000000001".encodeToByteArray().copyInto(badHeader, destinationOffset = 124)
+        assertFailsWith<TarGz.ArchiveError.Corrupt> {
+            TarGz.untar(badHeader)
+        }
+
+        val dupManifest = FirmwareUpdatePackage.parse(
+            "test-dup",
+            listOf(
+                TarGz.Entry("f7-update-test/z.bin", byteArrayOf(1)),
+                TarGz.Entry("f7-update-test/update.fuf", "Target: 7\n".encodeToByteArray()),
+                TarGz.Entry("f7-update-test/a.bin", byteArrayOf(2)),
+            ),
+        )
+        assertEquals(listOf("a.bin", "z.bin", "update.fuf"), dupManifest.files.map { it.path })
+    }
+
+    @Test
+    fun screenFramesMulticastToMultipleCollectors() = runBlocking {
+        val transport = MockTransport()
+        transport.responder = { request -> listOf(reply(request)) }
+        val client = FlipperRpcClient(transport, 2.seconds)
+        client.start()
+        val first = kotlinx.coroutines.CompletableDeferred<FlipperScreenFrame>()
+        val second = kotlinx.coroutines.CompletableDeferred<FlipperScreenFrame>()
+        val j1 = launch(start = kotlinx.coroutines.CoroutineStart.UNDISPATCHED) {
+            client.screenFrames().collect { if (!first.isCompleted) first.complete(it) }
+        }
+        val j2 = launch(start = kotlinx.coroutines.CoroutineStart.UNDISPATCHED) {
+            client.screenFrames().collect { if (!second.isCompleted) second.complete(it) }
+        }
+        val pixelBuffer = ByteArray(1024).apply { this[(2 / 8) * 128 + 1] = (1 shl (2 % 8)).toByte() }
+        transport.inject(
+            Main(command_id = 0, gui_screen_frame = ScreenFrame(data_ = pixelBuffer.toByteString())),
+        )
+        assertTrue(first.await().pixel(1, 2))
+        assertTrue(second.await().pixel(1, 2))
+        j1.cancel()
+        j2.cancel()
+    }
 }

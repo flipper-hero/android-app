@@ -64,8 +64,10 @@ class RawCommandTests {
         val client = FlipperRpcClient(transport, 2.seconds)
         client.start()
         try {
-            RawCommands.exchange(client, """{"systemPingRequest":{"data":"YQ=="}}""")
+            RawCommands.exchange(client, """{"content":{"systemPingRequest":{"data":"YQ=="}},"hasNext":true}""")
             assertEquals("a", transport.requests.single().system_ping_request?.data_?.utf8())
+            RawCommands.exchange(client, """{"systemPingRequest":{"data":"Yg=="},"commandId":9}""")
+            assertEquals("b", transport.requests.last().system_ping_request?.data_?.utf8())
         } finally {
             client.stop()
         }

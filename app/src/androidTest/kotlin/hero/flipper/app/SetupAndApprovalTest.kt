@@ -14,6 +14,7 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.click
+import androidx.compose.ui.geometry.Offset
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -93,5 +94,50 @@ class SetupAndApprovalTest {
         }
         compose.onNodeWithText("Share usage statistics").performClick().assertIsOn()
         compose.onNodeWithText("Share usage statistics").performClick().assertIsOff()
+    }
+
+    @Test fun holdButtonMovedOutsideBoundsDoesNotApprove() {
+        compose.onNodeWithText("Skip prompts for medium-risk actions").performScrollTo().performClick()
+        compose.onNodeWithText("Allow permission change?").assertExists()
+        compose.onNodeWithContentDescription("Hold to allow").performTouchInput {
+            down(center)
+            moveTo(Offset(-50f, -50f))
+            advanceEventTime(1300)
+            up()
+        }
+        compose.onNodeWithText("Allow permission change?").assertExists()
+        compose.onNodeWithText("Deny").performClick()
+        compose.onNodeWithText("Allow permission change?").assertDoesNotExist()
+        compose.onNodeWithText("Skip prompts for medium-risk actions").assertIsOff()
+    }
+
+    @Test fun busyAgentShowsStopButtonThatCancelsChat() {
+        compose.runOnIdle {
+            val model = (compose.activity.application as HeroApp).model
+            model.busy = true
+            model.transcript.add(Transcript("tool", "Reading /ext", tool = "read_file", status = "running"))
+        }
+        compose.onNodeWithText("Agent").performClick()
+        compose.onNodeWithContentDescription("Cancel").performClick()
+        compose.runOnIdle {
+            val model = (compose.activity.application as HeroApp).model
+            check(!model.busy)
+            check(model.transcript.last().status == "denied")
+        }
+    }
+
+    @Test fun renameDialogFiltersInvalidCharactersLive() {
+        compose.runOnIdle {
+            val model = (compose.activity.application as HeroApp).model
+            model.renameDraft = ""
+            model.nav.showRename()
+        }
+        compose.onNodeWithText("Rename Flipper").assertExists()
+        compose.onNodeWithText("Name").performTextInput("My Fl!pper_12345")
+        compose.runOnIdle {
+            check((compose.activity.application as HeroApp).model.renameDraft == "MyFlpper")
+        }
+        compose.onNodeWithText("Cancel").performClick()
+        compose.onNodeWithText("Rename Flipper").assertDoesNotExist()
     }
 }

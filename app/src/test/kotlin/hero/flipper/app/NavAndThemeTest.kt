@@ -1,14 +1,16 @@
 package hero.flipper.app
 
+import hero.flipper.agent.RiskLevel
 import hero.flipper.app.nav.ApprovalPresentation
 import hero.flipper.app.nav.ConfirmControl
+import hero.flipper.app.nav.ConfirmKind
 import hero.flipper.app.nav.HeroNav
 import hero.flipper.app.nav.HeroSection
-import hero.flipper.app.nav.RiskLevel
 import hero.flipper.app.theme.ThemeColors
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 class NavAndThemeTest {
@@ -40,13 +42,23 @@ class NavAndThemeTest {
     }
 
     @Test
-    fun filePreviewLivesOnTheFilesStack() {
+    fun filePreviewAndDialogsUpdateNavStateReactivity() {
         val nav = HeroNav()
         nav.select(HeroSection.Files)
         nav.pushFilePreview()
         assertEquals(hero.flipper.app.nav.FilesRoute.Preview, nav.filesRoute())
         assertTrue(nav.systemBack())
         assertEquals(hero.flipper.app.nav.FilesRoute.List, nav.filesRoute())
+
+        nav.showConfirm(ConfirmKind.Restart)
+        assertEquals(ConfirmKind.Restart, nav.confirm)
+        assertTrue(nav.systemBack())
+        assertNull(nav.confirm)
+
+        nav.showRename()
+        assertTrue(nav.renameVisible)
+        nav.scrimTap()
+        assertFalse(nav.renameVisible)
     }
 
     @Test

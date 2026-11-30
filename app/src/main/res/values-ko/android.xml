@@ -13,4 +13,6 @@
     <string name="bluetooth_location_permission">"Android 11에서는 블루투스 기기를 찾으려면 위치 권한이 필요합니다. FlipperHero는 위치를 사용하지 않습니다."</string>
     <string name="bluetooth_location_disabled">"Android 위치 기능을 켠 다음 블루투스 기기를 다시 검색하세요. FlipperHero는 위치를 읽지 않습니다."</string>
     <string name="bluetooth_pairing">"Android에서 페어링을 확인하세요. 대화상자가 표시되지 않으면 블루투스 페어링 알림을 열고 Flipper의 안내를 따르세요."</string>
+    <string name="scan">"스캔"</string>
+    <string name="update">"업데이트"</string>
 </resources>

@@ -1,39 +1,50 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="k16431a95976e" formatted="false">"另一个 Marauder 操作正在运行"</string>
-    <string name="k41b4f6a3e61e">"启用 Engagement 模式（%1$s）%2$s"</string>
-    <string name="kbfddfe24d657" formatted="false">"启用 Engagement 模式..."</string>
-    <string name="k396932526642" formatted="false">"Bad KB 脚本在无人按 Run 的情况下启动"</string>
-    <string name="kca09c54bff74" formatted="false">"能力"</string>
-    <string name="k06114a8ade22">"将最近 %1$s 条审计条目汇总为 engagement 报告"</string>
-    <string name="k4db432feeef9" formatted="false">"解除 Engagement 模式"</string>
-    <string name="k5a0f06c6e948">"将 GPIO 引脚 %1$s 置为 %2$s"</string>
-    <string name="ked371761db85" formatted="false">"结束 Engagement 模式"</string>
-    <string name="k331ff05d9dc3" formatted="false">"结束 Engagement 模式；智能体将重新询问。"</string>
-    <string name="k5a63bb5966d4" formatted="false">"Engagement 进行中"</string>
-    <string name="kf68d25d8f480" formatted="false">"Engagement 模式"</string>
-    <string name="k9cf579277ea7" formatted="false">"Engagement 模式已关闭。"</string>
-    <string name="k0ddb74423644" formatted="false">"导出报告"</string>
-    <string name="k10b781509d0d" formatted="false">"用于已授权的测试任务：预先批准本次会话的操作，让智能体逐步工作而无需逐项确认。被屏蔽的路径仍然屏蔽，所有操作都会审计，断开连接或重启应用即解除。智能体可以在对话中请求启用，但只有你能确认。"</string>
-    <string name="k427e61efef36" formatted="false">"长按以启用"</string>
-    <string name="k44999b07787e" formatted="false">"Marauder 参数无效"</string>
-    <string name="kfd09524ab782" formatted="false">"Marauder 未接受所选目标"</string>
-    <string name="k0eadefa12b6d" formatted="false">"原始命令可以访问固件暴露的一切，包括普通工具所保护的路径。已启动的 Bad KB 脚本会向 Flipper 所连接的电脑输入按键。"</string>
-    <string name="k3fef64768db0" formatted="false">"原始设备命令（rpc_raw）"</string>
-    <string name="k1455ff1dcd07">"读取 GPIO 引脚 %1$s 的电平"</string>
-    <string name="k1e9aad06e6b7">"运行 Marauder 操作 %1$s"</string>
-    <string name="kf82fad3f3930" formatted="false">"不经提示执行操作"</string>
-    <string name="k68b9e08b8b86" formatted="false">"范围备注，如客户或地点"</string>
-    <string name="kfa8f03871d20">"发送原始设备命令 %1$s"</string>
-    <string name="k4612691534be">"将 GPIO 引脚 %1$s 设为输入"</string>
-    <string name="kc2b6424fe779">"将 GPIO 引脚 %1$s 设为输出"</string>
-    <string name="kd60c4751fe70" formatted="false">"启动 Bad KB 脚本（badusb_execute）"</string>
-    <string name="k6823e38a98a3">"立即在 Flipper 上启动 Bad KB 脚本 %1$s"</string>
-    <string name="k9f9d538ba036">"驱动扩展排针上的 GPIO 引脚 %1$s"</string>
-    <string name="kecefc54e7273" formatted="false">"结束 Engagement 模式；智能体将重新询问"</string>
-    <string name="k7aaa79284851">"将 %1$s 施加到 GPIO 引脚 %2$s"</string>
-    <string name="kb1c74918feaa" formatted="false">"原始设备命令可以访问固件暴露的一切"</string>
-    <string name="k13b482620026">"读取 GPIO 引脚 %1$s，不做任何更改"</string>
-    <string name="k71762ffac238">"重新配置扩展排针上的 GPIO 引脚 %1$s"</string>
-    <string name="k924c166ef159" formatted="false">"发送绕过常规工具检查的原始设备命令"</string>
+    <string name="fh_another_marauder_operation_is_running_1643" formatted="false">"另一个 Marauder 操作正在运行"</string>
+    <string name="fh_arm_engagement_mode_41b4">"启用 Engagement 模式（%1$s）%2$s"</string>
+    <string name="fh_arm_engagement_mode_bfdd" formatted="false">"启用 Engagement 模式..."</string>
+    <string name="fh_armed_1745">"已启用（%1$s）"</string>
+    <string name="fh_bad_kb_scripts_start_without_anyone_pressing_run_3969" formatted="false">"Bad KB 脚本在无人按 Run 的情况下启动"</string>
+    <string name="fh_capabilities_ca09" formatted="false">"能力"</string>
+    <string name="fh_compile_the_last_lld_audit_entries_into_an_engag_0611">"将最近 %1$s 条审计条目汇总为 engagement 报告"</string>
+    <string name="fh_disarm_f26d" formatted="false">"解除"</string>
+    <string name="fh_disarm_engagement_mode_4db4" formatted="false">"解除 Engagement 模式"</string>
+    <string name="fh_drive_gpio_pin_5a0f">"将 GPIO 引脚 %1$s 置为 %2$s"</string>
+    <string name="fh_engaged_3f4a" formatted="false">"测试中"</string>
+    <string name="fh_end_engagement_mode_ed37" formatted="false">"结束 Engagement 模式"</string>
+    <string name="fh_ends_engagement_mode_the_agent_asks_again_331f" formatted="false">"结束 Engagement 模式；智能体将重新询问。"</string>
+    <string name="fh_engagement_active_5a63" formatted="false">"Engagement 进行中"</string>
+    <string name="fh_engagement_mode_f68d" formatted="false">"Engagement 模式"</string>
+    <string name="fh_engagement_mode_is_off_9cf5" formatted="false">"Engagement 模式已关闭。"</string>
+    <string name="fh_export_report_0ddb" formatted="false">"导出报告"</string>
+    <string name="fh_for_authorized_engagements_pre_approves_actions_10b7" formatted="false">"用于已授权的测试任务：预先批准本次会话的操作，让智能体逐步工作而无需逐项确认。被屏蔽的路径仍然屏蔽，所有操作都会审计，断开连接或重启应用即解除。智能体可以在对话中请求启用，但只有你能确认。"</string>
+    <string name="fh_hold_to_arm_427e" formatted="false">"长按以启用"</string>
+    <string name="fh_invalid_marauder_parameters_4499" formatted="false">"Marauder 参数无效"</string>
+    <string name="fh_marauder_did_not_accept_the_selected_target_fd09" formatted="false">"Marauder 未接受所选目标"</string>
+    <string name="fh_raw_commands_can_reach_anything_the_firmware_exp_0ead" formatted="false">"原始命令可以访问固件暴露的一切，包括普通工具所保护的路径。已启动的 Bad KB 脚本会向 Flipper 所连接的电脑输入按键。"</string>
+    <string name="fh_raw_device_commands_rpc_raw_3fef" formatted="false">"原始设备命令（rpc_raw）"</string>
+    <string name="fh_read_the_level_of_gpio_pin_1455">"读取 GPIO 引脚 %1$s 的电平"</string>
+    <string name="fh_run_marauder_operation_1e9a">"运行 Marauder 操作 %1$s"</string>
+    <string name="fh_run_actions_without_prompts_f82f" formatted="false">"不经提示执行操作"</string>
+    <string name="fh_scope_4651" formatted="false">"范围"</string>
+    <string name="fh_scope_note_e_g_client_name_or_location_68b9" formatted="false">"范围备注，如客户或地点"</string>
+    <string name="fh_send_the_raw_device_command_fa8f">"发送原始设备命令 %1$s"</string>
+    <string name="fh_set_gpio_pin_to_input_4612">"将 GPIO 引脚 %1$s 设为输入"</string>
+    <string name="fh_set_gpio_pin_to_output_c2b6">"将 GPIO 引脚 %1$s 设为输出"</string>
+    <string name="fh_shown_on_the_banner_and_given_to_the_agent_so_it_213e" formatted="false">"显示在横幅上并提供给智能体，让它知道什么在范围内。"</string>
+    <string name="fh_start_bad_kb_scripts_badusb_execute_d60c" formatted="false">"启动 Bad KB 脚本（badusb_execute）"</string>
+    <string name="fh_start_the_bad_kb_script_on_the_flipper_now_6823">"立即在 Flipper 上启动 Bad KB 脚本 %1$s"</string>
+    <string name="fh_the_agent_runs_actions_without_asking_scope_c12b">"智能体将不经询问执行操作。范围：%1$s"</string>
+    <string name="fh_the_agent_runs_actions_without_asking_stay_in_sc_e413" formatted="false">"智能体将不经询问执行操作。请保持在范围内。"</string>
+    <string name="fh_captures_nearby_wi_fi_traffic_61ae" formatted="false">"捕获附近的 Wi-Fi 流量"</string>
+    <string name="fh_drives_gpio_pin_from_the_expansion_header_9f9d">"驱动扩展排针上的 GPIO 引脚 %1$s"</string>
+    <string name="fh_ends_engagement_mode_the_agent_asks_again_ecef" formatted="false">"结束 Engagement 模式；智能体将重新询问"</string>
+    <string name="fh_engaged_325e" formatted="false">"测试会话"</string>
+    <string name="fh_puts_on_gpio_pin_7aaa">"将 %1$s 施加到 GPIO 引脚 %2$s"</string>
+    <string name="fh_raw_device_commands_can_reach_anything_the_firmw_b1c7" formatted="false">"原始设备命令可以访问固件暴露的一切"</string>
+    <string name="fh_reads_gpio_pin_changes_nothing_13b4">"读取 GPIO 引脚 %1$s，不做任何更改"</string>
+    <string name="fh_reconfigures_gpio_pin_on_the_expansion_header_7176">"重新配置扩展排针上的 GPIO 引脚 %1$s"</string>
+    <string name="fh_sends_a_raw_device_command_that_bypasses_the_nor_924c" formatted="false">"发送绕过常规工具检查的原始设备命令"</string>
+    <string name="fh_starts_a_wi_fi_scan_e611" formatted="false">"启动 Wi-Fi 扫描"</string>
+    <string name="fh_types_a_keystroke_injection_script_into_the_conn_516f" formatted="false">"自行向所连接的电脑输入按键注入脚本"</string>
 </resources>

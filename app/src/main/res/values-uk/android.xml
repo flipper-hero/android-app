@@ -13,4 +13,6 @@
     <string name="bluetooth_location_permission">"Android 11 потребує дозволу на доступ до місцезнаходження для пошуку пристроїв Bluetooth. FlipperHero не використовує ваше місцезнаходження."</string>
     <string name="bluetooth_location_disabled">"Увімкніть геолокацію Android і повторіть пошук пристроїв Bluetooth. FlipperHero не зчитує ваше місцезнаходження."</string>
     <string name="bluetooth_pairing">"Підтвердьте сполучення в Android. Якщо діалог не з’явився, відкрийте сповіщення про сполучення Bluetooth і виконайте вказівки на Flipper."</string>
+    <string name="scan">"Пошук"</string>
+    <string name="update">"Оновити"</string>
 </resources>

@@ -1,6 +1,7 @@
 package hero.flipper.agent
 
 import hero.flipper.kit.FlipperApp
+import hero.flipper.kit.FlipperPath
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
@@ -25,13 +26,16 @@ class ToolExecutor(
     val nonce: String = UUID.randomUUID().toString().replace("-", "").take(8).lowercase(),
     private val edition: AgentEdition = StoreEdition,
 ) {
+    private data class ForgeKey(val kind: PayloadKind, val description: String, val path: String)
+    private data class DownloadKey(val source: String, val path: String)
+
     var isTainted: Boolean = false
         private set
 
     var onProfileRefreshed: ((DeviceProfile) -> Unit)? = null
 
-    private val forged = HashMap<String, String>()
-    private val downloaded = HashMap<String, ByteArray>()
+    private val forged = HashMap<ForgeKey, String>()
+    private val downloaded = HashMap<DownloadKey, ByteArray>()
     private val pendingImages = ArrayList<ByteArray>()
 
     fun newUserTurn() {
@@ -79,65 +83,86 @@ class ToolExecutor(
         }
         var decision = AuditDecision.auto
         val consent = invocation.requiresExplicitConsent
-        if (consent || invocation.alwaysAsk || ApprovalPolicy.requiresApproval(assessment.level, current, isTainted)) {
-            val request = ApprovalRequest(
-                tool = invocation.toolName,
-                summary = invocation.summary,
-                risk = assessment.level,
-                reasons = assessment.reasons,
-                diff = previewDiff(invocation),
-                afterUntrustedContent = isTainted,
-                isPermissionChange = consent,
-            )
-            if (!gate.decide(request)) {
+        try {
+            if (consent || invocation.alwaysAsk || ApprovalPolicy.requiresApproval(assessment.level, current, isTainted)) {
+                val diff = try {
+                    previewDiff(invocation)
+                } catch (error: kotlinx.coroutines.CancellationException) {
+                    throw error
+                } catch (error: Exception) {
+                    audit.record(
+                        AuditRecord(
+                            tool = invocation.toolName,
+                            summary = invocation.summary,
+                            risk = assessment.level,
+                            decision = AuditDecision.auto,
+                            succeeded = false,
+                            detail = "$error",
+                        ),
+                    )
+                    return ToolResult.error("$error")
+                }
+                val request = ApprovalRequest(
+                    tool = invocation.toolName,
+                    summary = invocation.summary,
+                    risk = assessment.level,
+                    reasons = assessment.reasons,
+                    diff = diff,
+                    afterUntrustedContent = isTainted,
+                    isPermissionChange = consent,
+                )
+                if (!gate.decide(request)) {
+                    audit.record(
+                        AuditRecord(
+                            tool = invocation.toolName,
+                            summary = invocation.summary,
+                            risk = assessment.level,
+                            decision = AuditDecision.denied,
+                            succeeded = false,
+                            detail = "denied by user",
+                        ),
+                    )
+                    return ToolResult.error("The user denied this action. Do not repeat it; ask what they want instead.", ToolResultKind.denied)
+                }
+                decision = approvedAs
+            } else if (current.engagement.active && current.engagement.profile.autoApprovals && assessment.level >= RiskLevel.Medium) {
+                decision = AuditDecision.engaged
+            } else if (current.yolo && assessment.level >= RiskLevel.Medium) {
+                decision = AuditDecision.yolo
+            }
+            return try {
+                pendingImages.clear()
+                val output = run(invocation)
                 audit.record(
                     AuditRecord(
                         tool = invocation.toolName,
                         summary = invocation.summary,
                         risk = assessment.level,
-                        decision = AuditDecision.denied,
-                        succeeded = false,
-                        detail = "denied by user",
+                        decision = decision,
+                        succeeded = true,
+                        detail = "",
                     ),
                 )
-                return ToolResult.error("The user denied this action. Do not repeat it; ask what they want instead.", ToolResultKind.denied)
+                val images = pendingImages.toList()
+                ToolResult.ok(output, images)
+            } catch (error: kotlinx.coroutines.CancellationException) {
+                throw error
+            } catch (error: Exception) {
+                audit.record(
+                    AuditRecord(
+                        tool = invocation.toolName,
+                        summary = invocation.summary,
+                        risk = assessment.level,
+                        decision = decision,
+                        succeeded = false,
+                        detail = "$error",
+                    ),
+                )
+                ToolResult.error("$error")
             }
-            decision = approvedAs
-        } else if (current.engagement.active && current.engagement.profile.autoApprovals && assessment.level >= RiskLevel.Medium) {
-            decision = AuditDecision.engaged
-        } else if (current.yolo && assessment.level >= RiskLevel.Medium) {
-            decision = AuditDecision.yolo
-        }
-        return try {
+        } finally {
+            clearPrepared(invocation)
             pendingImages.clear()
-            val output = run(invocation)
-            audit.record(
-                AuditRecord(
-                    tool = invocation.toolName,
-                    summary = invocation.summary,
-                    risk = assessment.level,
-                    decision = decision,
-                    succeeded = true,
-                    detail = "",
-                ),
-            )
-            val images = pendingImages.toList()
-            pendingImages.clear()
-            ToolResult.ok(output, images)
-        } catch (error: kotlinx.coroutines.CancellationException) {
-            throw error
-        } catch (error: Exception) {
-            audit.record(
-                AuditRecord(
-                    tool = invocation.toolName,
-                    summary = invocation.summary,
-                    risk = assessment.level,
-                    decision = decision,
-                    succeeded = false,
-                    detail = "$error",
-                ),
-            )
-            ToolResult.error("$error")
         }
     }
 
@@ -294,7 +319,8 @@ class ToolExecutor(
             "Closed the app on the Flipper"
         }
         is ForgePayload -> {
-            val content = forged.remove(call.path) ?: run {
+            val key = ForgeKey(call.kind, call.description, call.path)
+            val content = forged.remove(key) ?: run {
                 val forger = forge ?: throw ForgeError.Unavailable()
                 forger.forge(call.kind, call.description)
             }
@@ -305,21 +331,32 @@ class ToolExecutor(
             val client = fapHub ?: throw CatalogError.NotFound(call.query)
             val api = deviceAPIVersion()
             val results = client.search(call.query, api)
-            if (results.isEmpty()) "No apps found for '${call.query}' (firmware SDK $api)"
-            else results.joinToString("\n") {
-                "${Untrusted.sanitizeName(it.name)} [${it.alias}] v${it.version} - ${Untrusted.sanitizeName(it.summary)}"
-            }
+            isTainted = true
+            if (results.isEmpty()) "No apps found for '${Untrusted.sanitizeName(call.query)}' (firmware SDK $api)"
+            else Untrusted.wrap(
+                results.joinToString("\n") {
+                    "${Untrusted.sanitizeName(it.name)} [${it.alias}] v${it.version} - ${Untrusted.sanitizeName(it.summary)}"
+                },
+                "fap hub search",
+                nonce,
+            )
         }
         is InstallFapHubApp -> {
             val (app, client, api) = findApp(call.query)
-            val data = downloaded.remove(app.versionID) ?: client.downloadBuild(app.versionID, api)
+            val key = DownloadKey(app.versionID, call.query)
+            val data = downloaded.remove(key) ?: client.downloadBuild(app.versionID, api)
             val categories = try { client.categories(api) } catch (_: Exception) { emptyMap() }
-            val folder = categories[app.categoryID] ?: "Tools"
-            val name = if (app.alias.isEmpty()) app.name else app.alias
-            val target = "/ext/apps/$folder/$name.fap"
-            try { flipper.makeDirectory("/ext/apps/$folder") } catch (_: Exception) {}
+            val folder = sanitizePathSegment(categories[app.categoryID] ?: "Tools", "Tools")
+            val rawName = if (app.alias.isEmpty()) app.name else app.alias
+            val name = sanitizePathSegment(rawName, app.versionID)
+            val folderPath = "/ext/apps/$folder"
+            val target = FlipperPath.normalize("$folderPath/$name.fap")
+            if (!target.startsWith("/ext/apps/")) {
+                throw hero.flipper.kit.FlipperError.InvalidPath("Refusing to install outside /ext/apps")
+            }
+            try { flipper.makeDirectory(folderPath) } catch (_: Exception) {}
             flipper.write(target, data)
-            "Installed ${app.name} v${app.version} (${data.size} bytes) to $target"
+            "Installed ${Untrusted.sanitizeName(app.name)} v${Untrusted.sanitizeName(app.version)} (${data.size} bytes) to $target"
         }
         is SearchGitHub -> {
             val client = gitHub ?: throw CatalogError.Malformed()
@@ -334,13 +371,14 @@ class ToolExecutor(
         }
         is DownloadResource -> {
             val client = gitHub ?: throw CatalogError.Malformed()
-            val data = downloaded.remove(call.url) ?: client.fetchRaw(call.url)
+            val key = DownloadKey(call.url, call.path)
+            val data = downloaded.remove(key) ?: client.fetchRaw(call.url)
             flipper.write(call.path, data)
             "Wrote ${data.size} bytes from ${call.url} to ${call.path}"
         }
         RefreshDeviceKnowledge -> {
             val store = profileStore ?: throw CatalogError.Malformed()
-            val profile = store.build(flipper)
+            val profile = store.build(flipper, includeBadUsb = edition.forgeBadUsb)
             onProfileRefreshed?.invoke(profile)
             isTainted = true
             profile.promptSummary(nonce)
@@ -348,9 +386,14 @@ class ToolExecutor(
         CheckFirmware -> {
             val checker = firmwareChecker ?: throw CatalogError.Malformed()
             val info = flipper.deviceInfo()
+            isTainted = true
             val status = checker.status(info["firmware_origin_fork"], info["firmware_version"])
                 ?: return "Unknown firmware distribution (fork ${Untrusted.sanitizeName(info["firmware_origin_fork"] ?: "?")}, version ${Untrusted.sanitizeName(info["firmware_version"] ?: "?")})."
-            "${status.summary}\nReleases: ${status.distribution.releasesURL}\n${status.distribution.notes}"
+            Untrusted.wrap(
+                "${status.summary}\nReleases: ${status.distribution.releasesURL}\n${status.distribution.notes}",
+                "firmware catalog",
+                nonce,
+            )
         }
         RestartDevice -> {
             val controls = appControls ?: throw CatalogError.Malformed()
@@ -477,6 +520,27 @@ class ToolExecutor(
         }
     }
 
+    private fun clearPrepared(call: AgentCall) {
+        when (call) {
+            is ForgePayload -> forged.remove(ForgeKey(call.kind, call.description, call.path))
+            is DownloadResource -> downloaded.remove(DownloadKey(call.url, call.path))
+            is InstallFapHubApp -> downloaded.keys.removeAll { it.path == call.query }
+            else -> Unit
+        }
+    }
+
+    private fun sanitizePathSegment(raw: String, fallback: String): String {
+        val builder = StringBuilder()
+        for (ch in raw) {
+            if (ch in '0'..'9' || ch in 'A'..'Z' || ch in 'a'..'z' || ch == ' ' || ch == '-' || ch == '.' || ch == '_') {
+                builder.append(ch)
+            }
+        }
+        var cleaned = builder.toString().trim(' ', '.')
+        while (cleaned.contains("..")) cleaned = cleaned.replace("..", "")
+        return cleaned.ifEmpty { fallback }
+    }
+
     private suspend fun previewDiff(call: AgentCall): String? {
         if (call !is CoreCall) return null
         return when (call) {
@@ -493,23 +557,22 @@ class ToolExecutor(
                 SimpleDiff.render(existing, call.content)
             }
             is InstallFapHubApp -> {
-                val found = try { findApp(call.query) } catch (_: Exception) { null } ?: return null
-                val (app, client, api) = found
-                val data = try { client.downloadBuild(app.versionID, api) } catch (_: Exception) { return null }
-                downloaded[app.versionID] = data
-                "${app.name} v${app.version} by the official catalog\n${app.summary}\n${data.size} bytes"
+                val (app, client, api) = findApp(call.query)
+                val data = client.downloadBuild(app.versionID, api)
+                downloaded[DownloadKey(app.versionID, call.query)] = data
+                "${Untrusted.sanitizeName(app.name)} v${Untrusted.sanitizeName(app.version)} by the official catalog\n${Untrusted.sanitizeName(app.summary)}\n${data.size} bytes"
             }
             is DownloadResource -> {
-                val client = gitHub ?: return null
-                val data = try { client.fetchRaw(call.url) } catch (_: Exception) { return null }
-                downloaded[call.url] = data
+                val client = gitHub ?: throw CatalogError.Malformed()
+                val data = client.fetchRaw(call.url)
+                downloaded[DownloadKey(call.url, call.path)] = data
                 val text = if (data.any { it == 0.toByte() }) null else decodeUtf8(data)
                 if (text != null) SimpleDiff.render(null, text, maxLines = 40) else "Binary file, ${data.size} bytes"
             }
             is ForgePayload -> {
-                val forger = forge ?: return null
-                val content = try { forger.forge(call.kind, call.description) } catch (_: Exception) { return null }
-                forged[call.path] = content
+                val forger = forge ?: throw ForgeError.Unavailable()
+                val content = forger.forge(call.kind, call.description)
+                forged[ForgeKey(call.kind, call.description, call.path)] = content
                 val existing = try { decodeUtf8(flipper.read(call.path, maxReadBytes)) } catch (_: Exception) { null }
                 SimpleDiff.render(existing, content, maxLines = 60)
             }

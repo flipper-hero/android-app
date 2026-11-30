@@ -1,39 +1,50 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="k16431a95976e" formatted="false">"هناك عملية Marauder أخرى قيد التشغيل"</string>
-    <string name="k41b4f6a3e61e">"تفعيل وضع الـ Engagement (%1$s)%2$s"</string>
-    <string name="kbfddfe24d657" formatted="false">"تفعيل وضع الـ Engagement..."</string>
-    <string name="k396932526642" formatted="false">"نصوص Bad KB تبدأ دون أن يضغط أحد Run"</string>
-    <string name="kca09c54bff74" formatted="false">"القدرات"</string>
-    <string name="k06114a8ade22">"تجميع آخر %1$s قيود تدقيق في تقرير engagement"</string>
-    <string name="k4db432feeef9" formatted="false">"تعطيل وضع الـ Engagement"</string>
-    <string name="k5a0f06c6e948">"اضبط طرف GPIO %1$s على %2$s"</string>
-    <string name="ked371761db85" formatted="false">"إنهاء وضع الـ Engagement"</string>
-    <string name="k331ff05d9dc3" formatted="false">"ينهي وضع الـ Engagement؛ يعود الوكيل للسؤال."</string>
-    <string name="k5a63bb5966d4" formatted="false">"الـ Engagement نشط"</string>
-    <string name="kf68d25d8f480" formatted="false">"وضع الـ Engagement"</string>
-    <string name="k9cf579277ea7" formatted="false">"وضع الـ Engagement غير مفعّل."</string>
-    <string name="k0ddb74423644" formatted="false">"تصدير التقرير"</string>
-    <string name="k10b781509d0d" formatted="false">"للانخراطات المصرّح بها: يوافق مسبقًا على إجراءات هذه الجلسة حتى يعمل الوكيل دون تنبيه في كل خطوة. المسارات المحجوبة تبقى محجوبة، وكل شيء يُسجَّل، ويتعطيل عند قطع الاتصال أو إعادة تشغيل التطبيق. يمكن للوكيل طلبه في المحادثة، لكن تأكيده لك وحدك."</string>
-    <string name="k427e61efef36" formatted="false">"اضغط باستمرار للتفعيل"</string>
-    <string name="k44999b07787e" formatted="false">"معلمات Marauder غير صالحة"</string>
-    <string name="kfd09524ab782" formatted="false">"لم يقبل Marauder الهدف المحدد"</string>
-    <string name="k0eadefa12b6d" formatted="false">"الأوامر الخام تصل إلى كل ما تكشفه الثابتة، بما في ذلك المسارات التي تحميها الأدوات العادية. نصوص Bad KB التي تُبدأ تكتب في الجهاز الموصل به الـ Flipper."</string>
-    <string name="k3fef64768db0" formatted="false">"أوامر جهاز خام (rpc_raw)"</string>
-    <string name="k1455ff1dcd07">"اقرأ مستوى طرف GPIO %1$s"</string>
-    <string name="k1e9aad06e6b7">"تشغيل عملية Marauder %1$s"</string>
-    <string name="kf82fad3f3930" formatted="false">"تنفيذ الإجراءات دون تنبيهات"</string>
-    <string name="k68b9e08b8b86" formatted="false">"ملاحظة النطاق، مثل اسم العميل أو الموقع"</string>
-    <string name="kfa8f03871d20">"إرسال أمر الجهاز الخام %1$s"</string>
-    <string name="k4612691534be">"اجعل طرف GPIO %1$s مدخلًا"</string>
-    <string name="kc2b6424fe779">"اجعل طرف GPIO %1$s مخرجًا"</string>
-    <string name="kd60c4751fe70" formatted="false">"بدء نصوص Bad KB (badusb_execute)"</string>
-    <string name="k6823e38a98a3">"ابدأ نص Bad KB %1$s على الـ Flipper الآن"</string>
-    <string name="k9f9d538ba036">"يقود طرف GPIO %1$s على رأس التوسعة"</string>
-    <string name="kecefc54e7273" formatted="false">"ينهي وضع الـ Engagement؛ يعود الوكيل للسؤال"</string>
-    <string name="k7aaa79284851">"يضع %1$s على طرف GPIO %2$s"</string>
-    <string name="kb1c74918feaa" formatted="false">"الأوامر الخام يمكن أن تصل إلى كل ما تكشفه الثابتة"</string>
-    <string name="k13b482620026">"يقرأ طرف GPIO %1$s، دون أي تغيير"</string>
-    <string name="k71762ffac238">"يعيد ضبط طرف GPIO %1$s على رأس التوسعة"</string>
-    <string name="k924c166ef159" formatted="false">"يرسل أمر جهاز خام يتجاوز الفحوص العادية للأدوات"</string>
+    <string name="fh_another_marauder_operation_is_running_1643" formatted="false">"هناك عملية Marauder أخرى قيد التشغيل"</string>
+    <string name="fh_arm_engagement_mode_41b4">"تفعيل وضع الـ Engagement (%1$s)%2$s"</string>
+    <string name="fh_arm_engagement_mode_bfdd" formatted="false">"تفعيل وضع الـ Engagement..."</string>
+    <string name="fh_armed_1745">"مفعّل (%1$s)"</string>
+    <string name="fh_bad_kb_scripts_start_without_anyone_pressing_run_3969" formatted="false">"نصوص Bad KB تبدأ دون أن يضغط أحد Run"</string>
+    <string name="fh_capabilities_ca09" formatted="false">"القدرات"</string>
+    <string name="fh_compile_the_last_lld_audit_entries_into_an_engag_0611">"تجميع آخر %1$s قيود تدقيق في تقرير engagement"</string>
+    <string name="fh_disarm_f26d" formatted="false">"تعطيل"</string>
+    <string name="fh_disarm_engagement_mode_4db4" formatted="false">"تعطيل وضع الـ Engagement"</string>
+    <string name="fh_drive_gpio_pin_5a0f">"اضبط طرف GPIO %1$s على %2$s"</string>
+    <string name="fh_engaged_3f4a" formatted="false">"نشط"</string>
+    <string name="fh_end_engagement_mode_ed37" formatted="false">"إنهاء وضع الـ Engagement"</string>
+    <string name="fh_ends_engagement_mode_the_agent_asks_again_331f" formatted="false">"ينهي وضع الـ Engagement؛ يعود الوكيل للسؤال."</string>
+    <string name="fh_engagement_active_5a63" formatted="false">"الـ Engagement نشط"</string>
+    <string name="fh_engagement_mode_f68d" formatted="false">"وضع الـ Engagement"</string>
+    <string name="fh_engagement_mode_is_off_9cf5" formatted="false">"وضع الـ Engagement غير مفعّل."</string>
+    <string name="fh_export_report_0ddb" formatted="false">"تصدير التقرير"</string>
+    <string name="fh_for_authorized_engagements_pre_approves_actions_10b7" formatted="false">"للانخراطات المصرّح بها: يوافق مسبقًا على إجراءات هذه الجلسة حتى يعمل الوكيل دون تنبيه في كل خطوة. المسارات المحجوبة تبقى محجوبة، وكل شيء يُسجَّل، ويتعطيل عند قطع الاتصال أو إعادة تشغيل التطبيق. يمكن للوكيل طلبه في المحادثة، لكن تأكيده لك وحدك."</string>
+    <string name="fh_hold_to_arm_427e" formatted="false">"اضغط باستمرار للتفعيل"</string>
+    <string name="fh_invalid_marauder_parameters_4499" formatted="false">"معلمات Marauder غير صالحة"</string>
+    <string name="fh_marauder_did_not_accept_the_selected_target_fd09" formatted="false">"لم يقبل Marauder الهدف المحدد"</string>
+    <string name="fh_raw_commands_can_reach_anything_the_firmware_exp_0ead" formatted="false">"الأوامر الخام تصل إلى كل ما تكشفه الثابتة، بما في ذلك المسارات التي تحميها الأدوات العادية. نصوص Bad KB التي تُبدأ تكتب في الجهاز الموصل به الـ Flipper."</string>
+    <string name="fh_raw_device_commands_rpc_raw_3fef" formatted="false">"أوامر جهاز خام (rpc_raw)"</string>
+    <string name="fh_read_the_level_of_gpio_pin_1455">"اقرأ مستوى طرف GPIO %1$s"</string>
+    <string name="fh_run_marauder_operation_1e9a">"تشغيل عملية Marauder %1$s"</string>
+    <string name="fh_run_actions_without_prompts_f82f" formatted="false">"تنفيذ الإجراءات دون تنبيهات"</string>
+    <string name="fh_scope_4651" formatted="false">"النطاق"</string>
+    <string name="fh_scope_note_e_g_client_name_or_location_68b9" formatted="false">"ملاحظة النطاق، مثل اسم العميل أو الموقع"</string>
+    <string name="fh_send_the_raw_device_command_fa8f">"إرسال أمر الجهاز الخام %1$s"</string>
+    <string name="fh_set_gpio_pin_to_input_4612">"اجعل طرف GPIO %1$s مدخلًا"</string>
+    <string name="fh_set_gpio_pin_to_output_c2b6">"اجعل طرف GPIO %1$s مخرجًا"</string>
+    <string name="fh_shown_on_the_banner_and_given_to_the_agent_so_it_213e" formatted="false">"تظهر في اللافتة وتُعطى للوكيل ليعرف ما هو داخل النطاق."</string>
+    <string name="fh_start_bad_kb_scripts_badusb_execute_d60c" formatted="false">"بدء نصوص Bad KB (badusb_execute)"</string>
+    <string name="fh_start_the_bad_kb_script_on_the_flipper_now_6823">"ابدأ نص Bad KB %1$s على الـ Flipper الآن"</string>
+    <string name="fh_the_agent_runs_actions_without_asking_scope_c12b">"ينفذ الوكيل الإجراءات دون سؤال. النطاق: %1$s"</string>
+    <string name="fh_the_agent_runs_actions_without_asking_stay_in_sc_e413" formatted="false">"ينفذ الوكيل الإجراءات دون سؤال. ابقَ ضمن النطاق."</string>
+    <string name="fh_captures_nearby_wi_fi_traffic_61ae" formatted="false">"يلتقط حركة مرور Wi-Fi القريبة"</string>
+    <string name="fh_drives_gpio_pin_from_the_expansion_header_9f9d">"يقود طرف GPIO %1$s على رأس التوسعة"</string>
+    <string name="fh_ends_engagement_mode_the_agent_asks_again_ecef" formatted="false">"ينهي وضع الـ Engagement؛ يعود الوكيل للسؤال"</string>
+    <string name="fh_engaged_325e" formatted="false">"انخراط"</string>
+    <string name="fh_puts_on_gpio_pin_7aaa">"يضع %1$s على طرف GPIO %2$s"</string>
+    <string name="fh_raw_device_commands_can_reach_anything_the_firmw_b1c7" formatted="false">"الأوامر الخام يمكن أن تصل إلى كل ما تكشفه الثابتة"</string>
+    <string name="fh_reads_gpio_pin_changes_nothing_13b4">"يقرأ طرف GPIO %1$s، دون أي تغيير"</string>
+    <string name="fh_reconfigures_gpio_pin_on_the_expansion_header_7176">"يعيد ضبط طرف GPIO %1$s على رأس التوسعة"</string>
+    <string name="fh_sends_a_raw_device_command_that_bypasses_the_nor_924c" formatted="false">"يرسل أمر جهاز خام يتجاوز الفحوص العادية للأدوات"</string>
+    <string name="fh_starts_a_wi_fi_scan_e611" formatted="false">"يبدأ فحص شبكات Wi-Fi"</string>
+    <string name="fh_types_a_keystroke_injection_script_into_the_conn_516f" formatted="false">"يكف يكتب نص حقن ضغطات المفاتيح في الجهاز المتصل"</string>
 </resources>

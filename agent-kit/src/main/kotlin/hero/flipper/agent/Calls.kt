@@ -23,11 +23,11 @@ data class ReadFile(val path: String) : CoreCall {
 }
 data object GetDeviceInfo : CoreCall {
     override val toolName = "get_device_info"
-    override val summary = L("Read device info")
+    override val summary: String get() = L("Read device info")
 }
 data object GetPowerInfo : CoreCall {
     override val toolName = "get_power_info"
-    override val summary = L("Read battery info")
+    override val summary: String get() = L("Read battery info")
 }
 data class GetStorageInfo(val path: String) : CoreCall {
     override val toolName = "get_storage_info"
@@ -79,11 +79,11 @@ data class LoadBadKeyboardScript(val path: String) : CoreCall {
 }
 data object StopApp : CoreCall {
     override val toolName = "stop_app"
-    override val summary = L("Close the app running on the Flipper")
+    override val summary: String get() = L("Close the app running on the Flipper")
 }
 data object AlertDevice : CoreCall {
     override val toolName = "alert_device"
-    override val summary = L("Make the Flipper beep and blink")
+    override val summary: String get() = L("Make the Flipper beep and blink")
 }
 data class ForgePayload(val kind: PayloadKind, val description: String, val path: String) : CoreCall {
     override val toolName = "forge_payload"
@@ -107,7 +107,7 @@ data class DownloadResource(val url: String, val path: String) : CoreCall {
 }
 data object RefreshDeviceKnowledge : CoreCall {
     override val toolName = "refresh_device_knowledge"
-    override val summary = L("Re-read what is installed and saved on the Flipper")
+    override val summary: String get() = L("Re-read what is installed and saved on the Flipper")
 }
 data class SetDeviceName(val name: String) : CoreCall {
     override val toolName = "set_device_name"
@@ -115,11 +115,11 @@ data class SetDeviceName(val name: String) : CoreCall {
 }
 data object CheckFirmware : CoreCall {
     override val toolName = "check_firmware"
-    override val summary = L("Check the firmware for updates")
+    override val summary: String get() = L("Check the firmware for updates")
 }
 data object RestartDevice : CoreCall {
     override val toolName = "restart_device"
-    override val summary = L("Restart the Flipper")
+    override val summary: String get() = L("Restart the Flipper")
 }
 data class GetAuditLog(val limit: Int) : CoreCall {
     override val toolName = "get_audit_log"
@@ -127,7 +127,7 @@ data class GetAuditLog(val limit: Int) : CoreCall {
 }
 data object GetAppSettings : CoreCall {
     override val toolName = "get_app_settings"
-    override val summary = L("Read the app settings")
+    override val summary: String get() = L("Read the app settings")
 }
 data class SetReadAloud(val enabled: Boolean) : CoreCall {
     override val toolName = "set_read_aloud"
@@ -167,27 +167,27 @@ data class SetProvider(val provider: AIProvider, val baseURL: String?) : CoreCal
 }
 data object ListModels : CoreCall {
     override val toolName = "list_models"
-    override val summary = L("Choose model")
+    override val summary: String get() = L("Choose model")
 }
 data object TestConnection : CoreCall {
     override val toolName = "test_model_connection"
-    override val summary = L("Test connection")
+    override val summary: String get() = L("Test connection")
 }
 data object LookAtScreen : CoreCall {
     override val toolName = "look_at_screen"
-    override val summary = L("Look at the Flipper's screen")
+    override val summary: String get() = L("Look at the Flipper's screen")
 }
 data object InstallFirmwareUpdate : CoreCall {
     override val toolName = "install_firmware_update"
-    override val summary = L("Download and install the newest firmware release on the Flipper")
+    override val summary: String get() = L("Download and install the newest firmware release on the Flipper")
 }
 data object FirmwareUpdateStatus : CoreCall {
     override val toolName = "firmware_update_status"
-    override val summary = L("Check how the firmware update is going")
+    override val summary: String get() = L("Check how the firmware update is going")
 }
 data object CancelFirmwareUpdate : CoreCall {
     override val toolName = "cancel_firmware_update"
-    override val summary = L("Cancel the running firmware update")
+    override val summary: String get() = L("Cancel the running firmware update")
 }
 data class PressButtons(val keys: List<ButtonStep>, val lookAfter: Boolean) : CoreCall {
     override val toolName = "press_buttons"
@@ -235,10 +235,11 @@ object ToolCatalog {
 
     private fun forgeSpec(edition: AgentEdition): ToolSpec {
         val types = PayloadKind.entries.filter { it != PayloadKind.Badusb || edition.forgeBadUsb }.map { it.wire }
+        val examplePath = if (edition.forgeBadUsb) "/ext/badusb/demo.txt" else "/ext/infrared/demo.ir"
         val result = spec("forge_payload", "Generate a Flipper file (${types.joinToString(", ")}) from a description and write it to the Flipper. The full generated content is shown for approval before anything is written.",
             mapOf("type" to ("string" to "One of: ${types.joinToString(", ")}"),
                 "description" to ("string" to "What the file should do, in plain language"),
-                "path" to ("string" to "Absolute target path on the SD card")),
+                "path" to ("string" to "Absolute target path, e.g. $examplePath")),
             listOf("type", "description", "path"))
         result.parameters.getJSONObject("properties").getJSONObject("type").put("enum", JSONArray(types))
         return result
@@ -333,7 +334,14 @@ object RiskAssessor {
         }
         is CreateDirectory -> pathWrite(call.path, L("creates a folder"))
         is WriteFile -> pathWrite(call.path, L("writes a file"))
-        is RenamePath -> combine(pathWrite(call.from, L("moves a file")), pathWrite(call.to, L("moves a file")))
+        is RenamePath -> {
+            val base = combine(pathWrite(call.from, L("moves a file")), pathWrite(call.to, L("moves a file")))
+            if (base.level != RiskLevel.Blocked && (FlipperGuardsExt.sensitive(call.from) || FlipperGuardsExt.sensitive(call.to))) {
+                RiskAssessment(RiskLevel.Blocked, listOf(L("moving key or secret files is not allowed")))
+            } else {
+                base
+            }
+        }
         is LaunchApp -> if (call.args.isNotEmpty()) {
             RiskAssessment(RiskLevel.High, listOf(L("app '%@' receives an argument (it may run or transmit a file)", call.name)))
         } else {

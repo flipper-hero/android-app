@@ -61,15 +61,19 @@ object Untrusted {
     )
 
     fun clean(text: String, maxLength: Int = 8_000): String {
-        val out = StringBuilder()
+        val out = StringBuilder(minOf(text.length, maxLength))
+        var truncated = false
         for (ch in text) {
+            if (out.length >= maxLength) {
+                truncated = true
+                break
+            }
             if (ch == '\n' || ch == '\t') out.append(ch)
             else if (ch.code < 0x20 || ch.code == 0x7F) continue
             else out.append(ch)
-            if (out.length >= maxLength) break
         }
         var cleaned = out.toString().replace("<<<", "<\u200B<<").replace(">>>", ">>\u200B>")
-        if (text.length > maxLength) cleaned += "\n[truncated]"
+        if (truncated) cleaned += "\n[truncated]"
         return cleaned
     }
 
@@ -151,9 +155,10 @@ class InMemoryAuditLog : AuditSink {
     override suspend fun recent(limit: Int): List<AuditRecord> = records.takeLast(limit)
 }
 
-/** Append-only audit log, newest entries last, matching the iOS JSON Lines format. */
+/** Append-only audit log bounded to the most recent entries, matching the iOS JSON Lines format. */
 class FileAuditLog(private val file: File) : AuditSink {
     private val lock = Mutex()
+    private var lineCount: Int? = null
 
     override suspend fun record(record: AuditRecord) = lock.withLock {
         withContext(Dispatchers.IO) {
@@ -168,7 +173,31 @@ class FileAuditLog(private val file: File) : AuditSink {
                 .put("succeeded", record.succeeded)
                 .put("detail", record.detail)
             file.appendText(line.toString() + "\n")
+            val next = (lineCount ?: countLines()) + 1
+            lineCount = next
+            if (next > maxStoredEntries) {
+                trimToLatest()
+            }
         }
+    }
+
+    private fun countLines(): Int = if (!file.exists()) 0 else file.useLines { it.count() }
+
+    private fun trimToLatest() {
+        if (!file.exists()) return
+        val kept = file.useLines { lines -> lines.filter { it.isNotEmpty() }.toList().takeLast(trimToEntries) }
+        val tmp = File(file.parentFile, "${file.name}.tmp")
+        tmp.writeText(if (kept.isEmpty()) "" else kept.joinToString("\n") + "\n")
+        if (!tmp.renameTo(file)) {
+            file.writeText(if (kept.isEmpty()) "" else kept.joinToString("\n") + "\n")
+            tmp.delete()
+        }
+        lineCount = kept.size
+    }
+
+    companion object {
+        const val maxStoredEntries = 2_000
+        private const val trimToEntries = 1_500
     }
 
     override suspend fun recent(limit: Int): List<AuditRecord> = lock.withLock {

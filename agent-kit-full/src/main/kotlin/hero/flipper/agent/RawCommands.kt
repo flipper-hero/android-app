@@ -34,26 +34,34 @@ object RawCommands {
         val root = try {
             JSONObject(trimmed)
         } catch (_: Exception) {
-            throw FlipperError.Rpc("request must set a 'content' field, e.g. {\"content\":{\"systemPingRequest\":{}}}")
+            throw FlipperError.Rpc("request must set a 'content' or command field, e.g. {\"systemPingRequest\":{}}")
         }
-        val payload = if (root.has("content")) {
+        val reserved = listOf("command_id", "commandId", "command_status", "commandStatus", "has_next", "hasNext")
+        reserved.forEach { root.remove(it) }
+        val payloadObj = if (root.has("content") && root.length() == 1) {
             val content = root.optJSONObject("content")
-                ?: throw FlipperError.Rpc("request must set a 'content' field, e.g. {\"content\":{\"systemPingRequest\":{}}}")
+                ?: throw FlipperError.Rpc("request must set a 'content' or command field, e.g. {\"systemPingRequest\":{}}")
+            reserved.forEach { content.remove(it) }
             if (content.length() != 1) {
                 throw FlipperError.Rpc("request must set exactly one content entry")
             }
-            content.toString()
+            content
+        } else if (root.has("content")) {
+            throw FlipperError.Rpc("'content' must be the sole JSON object wrapper or omitted")
         } else {
-            trimmed
+            root
+        }
+        if (payloadObj.length() == 0) {
+            throw FlipperError.Rpc("request must set a 'content' or command field, e.g. {\"systemPingRequest\":{}}")
         }
         val decoded = try {
-            adapter.fromJson(payload)
+            adapter.fromJson(payloadObj.toString())
         } catch (_: Exception) {
             null
-        } ?: throw FlipperError.Rpc("request must set a 'content' field, e.g. {\"content\":{\"systemPingRequest\":{}}}")
+        } ?: throw FlipperError.Rpc("request must set a 'content' or command field, e.g. {\"systemPingRequest\":{}}")
         val body = decoded.copy(command_id = 0, command_status = CommandStatus.OK, has_next = false)
         if (body == Main()) {
-            throw FlipperError.Rpc("request must set a 'content' field, e.g. {\"content\":{\"systemPingRequest\":{}}}")
+            throw FlipperError.Rpc("request must set a 'content' or command field, e.g. {\"systemPingRequest\":{}}")
         }
         return body
     }

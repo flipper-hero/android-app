@@ -13,4 +13,6 @@
     <string name="bluetooth_location_permission">"Android 11 benötigt die Standortberechtigung, um Bluetooth-Geräte zu finden. FlipperHero verwendet deinen Standort nicht."</string>
     <string name="bluetooth_location_disabled">"Aktiviere den Android-Standort und suche erneut nach Bluetooth-Geräten. FlipperHero liest deinen Standort nicht aus."</string>
     <string name="bluetooth_pairing">"Bestätige die Kopplung in Android. Falls kein Dialog erscheint, öffne die Bluetooth-Kopplungsanfrage in den Benachrichtigungen und folge den Anweisungen am Flipper."</string>
+    <string name="scan">"Suchen"</string>
+    <string name="update">"Aktualisieren"</string>
 </resources>

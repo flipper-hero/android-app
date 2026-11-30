@@ -1,39 +1,50 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="k16431a95976e" formatted="false">"Başka bir Marauder işlemi sürüyor"</string>
-    <string name="k41b4f6a3e61e">"Engagement modunu etkinleştir (%1$s)%2$s"</string>
-    <string name="kbfddfe24d657" formatted="false">"Engagement modunu etkinleştir..."</string>
-    <string name="k396932526642" formatted="false">"Bad KB betikleri kimse Run'a basmadan başlıyor"</string>
-    <string name="kca09c54bff74" formatted="false">"Yetenekler"</string>
-    <string name="k06114a8ade22">"Son %1$s denetim kaydını bir engagement raporunda topla"</string>
-    <string name="k4db432feeef9" formatted="false">"Engagement modunu kapat"</string>
-    <string name="k5a0f06c6e948">"GPIO %1$s pinini %2$s yap"</string>
-    <string name="ked371761db85" formatted="false">"Engagement modunu bitir"</string>
-    <string name="k331ff05d9dc3" formatted="false">"Engagement modunu bitirir; ajan yeniden sorar."</string>
-    <string name="k5a63bb5966d4" formatted="false">"Engagement etkin"</string>
-    <string name="kf68d25d8f480" formatted="false">"Engagement modu"</string>
-    <string name="k9cf579277ea7" formatted="false">"Engagement modu kapalı."</string>
-    <string name="k0ddb74423644" formatted="false">"Raporu dışa aktar"</string>
-    <string name="k10b781509d0d" formatted="false">"Yetkili engagement'lar için: bu oturumun işlemlerini önceden onaylar, böylece ajan her adımda sormadan çalışır. Engellenen yollar engelli kalır, her şey denetlenir ve bağlantı kesilince ya da uygulama yeniden başlayınca kapanır. Ajan sohbette isteyebilir ama onaylayan yalnızca sensin."</string>
-    <string name="k427e61efef36" formatted="false">"Etkinleştirmek için basılı tut"</string>
-    <string name="k44999b07787e" formatted="false">"Geçersiz Marauder parametreleri"</string>
-    <string name="kfd09524ab782" formatted="false">"Marauder seçilen hedefi kabul etmedi"</string>
-    <string name="k0eadefa12b6d" formatted="false">"Ham komutlar, normal araçların koruduğu yollar dahil, aygıt yazılımının açtığı her şeye ulaşır. Başlatılan Bad KB betikleri, Flipper'in takılı olduğu bilgisayara yazar."</string>
-    <string name="k3fef64768db0" formatted="false">"Ham cihaz komutları (rpc_raw)"</string>
-    <string name="k1455ff1dcd07">"GPIO %1$s pininin seviyesini oku"</string>
-    <string name="k1e9aad06e6b7">"Marauder %1$s işlemini çalıştır"</string>
-    <string name="kf82fad3f3930" formatted="false">"İşlemleri sormadan yürüt"</string>
-    <string name="k68b9e08b8b86" formatted="false">"Kapsam notu, ör. müşteri veya konum"</string>
-    <string name="kfa8f03871d20">"Ham cihaz komutunu gönder: %1$s"</string>
-    <string name="k4612691534be">"GPIO %1$s pinini giriş yap"</string>
-    <string name="kc2b6424fe779">"GPIO %1$s pinini çıkış yap"</string>
-    <string name="kd60c4751fe70" formatted="false">"Bad KB betiklerini başlat (badusb_execute)"</string>
-    <string name="k6823e38a98a3">"Bad KB betiğini (%1$s) Flipper'de şimdi başlat"</string>
-    <string name="k9f9d538ba036">"genişleme başlığındaki GPIO %1$s pinini sürüyor"</string>
-    <string name="kecefc54e7273" formatted="false">"engagement modunu bitirir; ajan yeniden sorar"</string>
-    <string name="k7aaa79284851">"GPIO %1$s pinine %2$s uyguluyor"</string>
-    <string name="kb1c74918feaa" formatted="false">"ham cihaz komutları aygıt yazılımının açtığı her şeye ulaşabilir"</string>
-    <string name="k13b482620026">"GPIO %1$s pinini okuyor, hiçbir şeyi değiştirmiyor"</string>
-    <string name="k71762ffac238">"genişleme başlığındaki GPIO %1$s pinini yeniden yapılandırıyor"</string>
-    <string name="k924c166ef159" formatted="false">"normal araç kontrollerini atlayan ham bir cihaz komutu gönderiyor"</string>
+    <string name="fh_another_marauder_operation_is_running_1643" formatted="false">"Başka bir Marauder işlemi sürüyor"</string>
+    <string name="fh_arm_engagement_mode_41b4">"Engagement modunu etkinleştir (%1$s)%2$s"</string>
+    <string name="fh_arm_engagement_mode_bfdd" formatted="false">"Engagement modunu etkinleştir..."</string>
+    <string name="fh_armed_1745">"Etkin (%1$s)"</string>
+    <string name="fh_bad_kb_scripts_start_without_anyone_pressing_run_3969" formatted="false">"Bad KB betikleri kimse Run'a basmadan başlıyor"</string>
+    <string name="fh_capabilities_ca09" formatted="false">"Yetenekler"</string>
+    <string name="fh_compile_the_last_lld_audit_entries_into_an_engag_0611">"Son %1$s denetim kaydını bir engagement raporunda topla"</string>
+    <string name="fh_disarm_f26d" formatted="false">"Kapat"</string>
+    <string name="fh_disarm_engagement_mode_4db4" formatted="false">"Engagement modunu kapat"</string>
+    <string name="fh_drive_gpio_pin_5a0f">"GPIO %1$s pinini %2$s yap"</string>
+    <string name="fh_engaged_3f4a" formatted="false">"ETKİN"</string>
+    <string name="fh_end_engagement_mode_ed37" formatted="false">"Engagement modunu bitir"</string>
+    <string name="fh_ends_engagement_mode_the_agent_asks_again_331f" formatted="false">"Engagement modunu bitirir; ajan yeniden sorar."</string>
+    <string name="fh_engagement_active_5a63" formatted="false">"Engagement etkin"</string>
+    <string name="fh_engagement_mode_f68d" formatted="false">"Engagement modu"</string>
+    <string name="fh_engagement_mode_is_off_9cf5" formatted="false">"Engagement modu kapalı."</string>
+    <string name="fh_export_report_0ddb" formatted="false">"Raporu dışa aktar"</string>
+    <string name="fh_for_authorized_engagements_pre_approves_actions_10b7" formatted="false">"Yetkili engagement'lar için: bu oturumun işlemlerini önceden onaylar, böylece ajan her adımda sormadan çalışır. Engellenen yollar engelli kalır, her şey denetlenir ve bağlantı kesilince ya da uygulama yeniden başlayınca kapanır. Ajan sohbette isteyebilir ama onaylayan yalnızca sensin."</string>
+    <string name="fh_hold_to_arm_427e" formatted="false">"Etkinleştirmek için basılı tut"</string>
+    <string name="fh_invalid_marauder_parameters_4499" formatted="false">"Geçersiz Marauder parametreleri"</string>
+    <string name="fh_marauder_did_not_accept_the_selected_target_fd09" formatted="false">"Marauder seçilen hedefi kabul etmedi"</string>
+    <string name="fh_raw_commands_can_reach_anything_the_firmware_exp_0ead" formatted="false">"Ham komutlar, normal araçların koruduğu yollar dahil, aygıt yazılımının açtığı her şeye ulaşır. Başlatılan Bad KB betikleri, Flipper'in takılı olduğu bilgisayara yazar."</string>
+    <string name="fh_raw_device_commands_rpc_raw_3fef" formatted="false">"Ham cihaz komutları (rpc_raw)"</string>
+    <string name="fh_read_the_level_of_gpio_pin_1455">"GPIO %1$s pininin seviyesini oku"</string>
+    <string name="fh_run_marauder_operation_1e9a">"Marauder %1$s işlemini çalıştır"</string>
+    <string name="fh_run_actions_without_prompts_f82f" formatted="false">"İşlemleri sormadan yürüt"</string>
+    <string name="fh_scope_4651" formatted="false">"Kapsam"</string>
+    <string name="fh_scope_note_e_g_client_name_or_location_68b9" formatted="false">"Kapsam notu, ör. müşteri veya konum"</string>
+    <string name="fh_send_the_raw_device_command_fa8f">"Ham cihaz komutunu gönder: %1$s"</string>
+    <string name="fh_set_gpio_pin_to_input_4612">"GPIO %1$s pinini giriş yap"</string>
+    <string name="fh_set_gpio_pin_to_output_c2b6">"GPIO %1$s pinini çıkış yap"</string>
+    <string name="fh_shown_on_the_banner_and_given_to_the_agent_so_it_213e" formatted="false">"Banner'da gösterilir ve ajana verilir, böylece neyin kapsam içinde olduğunu bilir."</string>
+    <string name="fh_start_bad_kb_scripts_badusb_execute_d60c" formatted="false">"Bad KB betiklerini başlat (badusb_execute)"</string>
+    <string name="fh_start_the_bad_kb_script_on_the_flipper_now_6823">"Bad KB betiğini (%1$s) Flipper'de şimdi başlat"</string>
+    <string name="fh_the_agent_runs_actions_without_asking_scope_c12b">"Ajan sormadan işlemler yapıyor. Kapsam: %1$s"</string>
+    <string name="fh_the_agent_runs_actions_without_asking_stay_in_sc_e413" formatted="false">"Ajan sormadan işlemler yapıyor. Kapsamda kal."</string>
+    <string name="fh_captures_nearby_wi_fi_traffic_61ae" formatted="false">"yakındaki Wi-Fi trafiğini yakalar"</string>
+    <string name="fh_drives_gpio_pin_from_the_expansion_header_9f9d">"genişleme başlığındaki GPIO %1$s pinini sürüyor"</string>
+    <string name="fh_ends_engagement_mode_the_agent_asks_again_ecef" formatted="false">"engagement modunu bitirir; ajan yeniden sorar"</string>
+    <string name="fh_engaged_325e" formatted="false">"engagement"</string>
+    <string name="fh_puts_on_gpio_pin_7aaa">"GPIO %1$s pinine %2$s uyguluyor"</string>
+    <string name="fh_raw_device_commands_can_reach_anything_the_firmw_b1c7" formatted="false">"ham cihaz komutları aygıt yazılımının açtığı her şeye ulaşabilir"</string>
+    <string name="fh_reads_gpio_pin_changes_nothing_13b4">"GPIO %1$s pinini okuyor, hiçbir şeyi değiştirmiyor"</string>
+    <string name="fh_reconfigures_gpio_pin_on_the_expansion_header_7176">"genişleme başlığındaki GPIO %1$s pinini yeniden yapılandırıyor"</string>
+    <string name="fh_sends_a_raw_device_command_that_bypasses_the_nor_924c" formatted="false">"normal araç kontrollerini atlayan ham bir cihaz komutu gönderiyor"</string>
+    <string name="fh_starts_a_wi_fi_scan_e611" formatted="false">"Wi-Fi taraması başlatır"</string>
+    <string name="fh_types_a_keystroke_injection_script_into_the_conn_516f" formatted="false">"bağlı makineye kendi başına tuş enjeksiyonu betiği yazar"</string>
 </resources>

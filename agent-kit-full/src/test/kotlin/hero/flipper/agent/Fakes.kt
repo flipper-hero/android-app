@@ -167,6 +167,31 @@ class FakeFlipper(files: Map<String, String> = emptyMap()) : FlipperControlling 
     }
 }
 
+class ScriptedHttp : HttpClient {
+    var routes: List<Triple<String, Int, ByteArray>> = emptyList()
+    var redirectRoutes: List<Triple<String, Int, Pair<String, ByteArray>>> = emptyList()
+    val seenHeaders = ArrayList<Map<String, String>>()
+
+    override suspend fun request(
+        url: String,
+        headers: Map<String, String>,
+        body: ByteArray?,
+    ): HttpResponse {
+        seenHeaders.add(headers)
+        redirectRoutes.firstOrNull { url.contains(it.first) }?.let {
+            return HttpResponse(it.second, it.third.second, it.third.first)
+        }
+        val route = routes.firstOrNull { url.contains(it.first) } ?: return HttpResponse(404, ByteArray(0))
+        return HttpResponse(route.second, route.third)
+    }
+
+    override suspend fun requestNoRedirects(
+        url: String,
+        headers: Map<String, String>,
+        body: ByteArray?,
+    ): HttpResponse = request(url, headers, body)
+}
+
 class StubLLM(private val content: String) : LlmClient {
     override suspend fun complete(messages: List<ChatMessage>, tools: List<ToolSpec>): ChatMessage =
         ChatMessage(ChatRole.assistant, content)

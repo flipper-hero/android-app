@@ -38,6 +38,16 @@ class ToolSweepTests {
             Triple("/build/compatible", 200, fap),
             Triple("/category", 200, """[{"_id":"c1","name":"Tools"}]""".encodeToByteArray()),
             Triple(
+                "/search/repositories",
+                200,
+                """{"items":[{"full_name":"a/b","default_branch":"main"}]}""".encodeToByteArray(),
+            ),
+            Triple(
+                "/git/trees/",
+                200,
+                """{"tree":[{"type":"blob","path":"remotes/samsung_tv.ir"}]}""".encodeToByteArray(),
+            ),
+            Triple(
                 "search/code",
                 200,
                 """{"items":[{"path":"remotes/tv.ir","repository":{"full_name":"a/b"},"html_url":"https://github.com/a/b/blob/main/remotes/tv.ir"}]}""".encodeToByteArray(),

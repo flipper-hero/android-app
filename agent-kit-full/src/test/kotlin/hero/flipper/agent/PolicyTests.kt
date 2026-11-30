@@ -141,4 +141,15 @@ class PolicyTests {
         assertTrue(message.contains("badusb"))
         assertFalse(message.contains("badusb_execute"))
     }
+
+    @Test
+    fun anyRootAndSensitiveRenameAreBlockedAndPlayForgeOmitsBadusb() {
+        assertEquals(RiskLevel.Blocked, level("list_directory", """{"path":"/any"}"""))
+        assertEquals(RiskLevel.Blocked, level("read_file", """{"path":"/any/a.txt"}"""))
+        assertEquals(RiskLevel.Blocked, level("rename", """{"from":"/ext/a.key","to":"/ext/a.txt"}"""))
+        assertEquals(RiskLevel.Blocked, level("rename", """{"from":"/ext/a.txt","to":"/ext/b.pem"}"""))
+        val storeForge = ToolCatalog.specs(StoreEdition).first { it.name == "forge_payload" }
+        val pathDesc = storeForge.parameters.getJSONObject("properties").getJSONObject("path").getString("description")
+        assertFalse(pathDesc.contains("badusb"), pathDesc)
+    }
 }

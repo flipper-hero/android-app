@@ -111,4 +111,62 @@ class ParityPersistenceTests {
             directory.delete()
         }
     }
+
+    @Test
+    fun firmwareCompareGitHubSearchAndAuditTrim() = runTest {
+        assertEquals(false, FirmwareUpdateChecker.compare("1.3.4", "1.2.0"))
+        assertEquals(true, FirmwareUpdateChecker.compare("0.99-src", "1.0.0"))
+        assertEquals(null, FirmwareUpdateChecker.compare("0.98.3-rc1", "0.98.3"))
+
+        val http = ScriptedHttp()
+        http.routes = listOf(
+            Triple("search/code", 200, """{"items":[{"path":"dir/blob/tv.ir","repository":{"full_name":"a/b"},"html_url":"https://github.com/a/b/blob/main/dir/blob/tv.ir"}]}""".encodeToByteArray()),
+        )
+        http.redirectRoutes = listOf(
+            Triple("github.com/evil-redirect", 302, "https://evil.example.com/secret" to ByteArray(0)),
+        )
+        val authedHits = GitHubClient(http, token = "tok").searchCode("tv", "ir")
+        assertEquals("https://raw.githubusercontent.com/a/b/main/dir/blob/tv.ir", authedHits.single().rawURL)
+        assertFailsWith<CatalogError.Malformed> {
+            GitHubClient(http).fetchRaw("https://github.com/evil-redirect")
+        }
+
+        val auditFile = Files.createTempFile("flipper-audit-trim", ".jsonl").toFile()
+        try {
+            val log = FileAuditLog(auditFile)
+            repeat(FileAuditLog.maxStoredEntries + 5) { idx ->
+                log.record(AuditRecord(tool = "t$idx", summary = "s", risk = RiskLevel.Low, decision = AuditDecision.auto, succeeded = true, detail = ""))
+            }
+            val loaded = log.recent(FileAuditLog.maxStoredEntries + 10)
+            assertTrue(loaded.size <= FileAuditLog.maxStoredEntries)
+            assertEquals("t${FileAuditLog.maxStoredEntries + 4}", loaded.last().tool)
+        } finally {
+            auditFile.delete()
+        }
+    }
+
+    @Test
+    fun fapHubSanitizesTraversalAndSessionRollsBackOnFailure() = runTest {
+        val http = ScriptedHttp()
+        val fap = byteArrayOf(0x7F, 0x45, 0x4C, 0x46) + ByteArray(8) { 1 }
+        http.routes = listOf(
+            Triple("/application?", 200, """[{"_id":"a1","alias":"../evil_app","category_id":"c1","current_version":{"_id":"v1","name":"Evil","version":"1.0","short_description":"desc"}}]""".encodeToByteArray()),
+            Triple("/build/compatible", 200, fap),
+            Triple("/category", 200, """[{"_id":"c1","name":"../../int"}]""".encodeToByteArray()),
+        )
+        val flipper = FakeFlipper()
+        val ex = ToolExecutor(flipper, ScriptedGate(true), InMemoryAuditLog(), fapHub = FapHubClient(http))
+        val res = ex.execute(ToolCall("1", "install_faphub_app", """{"query":"evil"}"""))
+        assertEquals(ToolResultKind.ok, res.kind, res.content)
+        assertTrue(flipper.files.keys.all { it.startsWith("/ext/apps/") && !it.contains("..") })
+
+        val failingLlm = object : LlmClient {
+            override suspend fun complete(messages: List<ChatMessage>, tools: List<ToolSpec>): ChatMessage =
+                throw ProviderError.Status(500)
+        }
+        val session = AgentSession(failingLlm, ex)
+        val countBefore = session.messages.size
+        assertFailsWith<ProviderError.Status> { session.send("hello") }
+        assertEquals(countBefore, session.messages.size)
+    }
 }

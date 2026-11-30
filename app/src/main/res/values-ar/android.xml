@@ -13,4 +13,6 @@
     <string name="bluetooth_location_permission">"يتطلب Android 11 إذن الموقع للعثور على أجهزة Bluetooth. لا يستخدم FlipperHero موقعك."</string>
     <string name="bluetooth_location_disabled">"فعّل الموقع في Android ثم ابحث مجددًا عن أجهزة Bluetooth. لا يقرأ FlipperHero موقعك."</string>
     <string name="bluetooth_pairing">"أكّد الاقتران في Android. إذا لم يظهر مربع حوار، افتح إشعار اقتران Bluetooth واتبع التعليمات على Flipper."</string>
+    <string name="scan">"بحث"</string>
+    <string name="update">"تحديث"</string>
 </resources>

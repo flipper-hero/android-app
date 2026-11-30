@@ -1,6 +1,8 @@
 package hero.flipper.kit
 
-import java.util.zip.Inflater
+import java.io.ByteArrayInputStream
+import java.io.ByteArrayOutputStream
+import java.util.zip.GZIPInputStream
 
 /** Minimal gzip + ustar reader for firmware update packages. */
 object TarGz {
@@ -20,66 +22,26 @@ object TarGz {
     fun extract(gz: ByteArray): List<Entry> = untar(gunzip(gz))
 
     fun gunzip(data: ByteArray): ByteArray {
-        if (data.size <= 18 || data[0] != 0x1F.toByte() || data[1] != 0x8B.toByte() || data[2] != 8.toByte()) {
+        if (data.size < 18 || data[0] != 0x1F.toByte() || data[1] != 0x8B.toByte() || data[2] != 8.toByte()) {
             throw ArchiveError.NotGzip()
         }
-        val flags = data[3].toInt() and 0xFF
-        var offset = 10
-        if (flags and 0x04 != 0) {
-            if (offset + 2 > data.size) throw ArchiveError.Corrupt("extra field")
-            offset += 2 + (data[offset].toInt() and 0xFF) + ((data[offset + 1].toInt() and 0xFF) shl 8)
-        }
-        if (flags and 0x08 != 0) {
-            while (offset < data.size && data[offset] != 0.toByte()) offset++
-            offset++
-        }
-        if (flags and 0x10 != 0) {
-            while (offset < data.size && data[offset] != 0.toByte()) offset++
-            offset++
-        }
-        if (flags and 0x02 != 0) offset += 2
-        if (offset >= data.size - 8) throw ArchiveError.Corrupt("header")
-        val deflated = data.copyOfRange(offset, data.size - 8)
-        val inflated = inflate(deflated)
-        if (inflated.size > maxUnpackedBytes) throw ArchiveError.TooLarge()
-        return inflated
-    }
-
-    private fun inflate(deflated: ByteArray): ByteArray {
-        val raw = Inflater(true)
-        val wrapped = Inflater(false)
+        val out = ByteArrayOutputStream()
         try {
-            raw.setInput(deflated)
-            val out = java.io.ByteArrayOutputStream()
-            val buf = ByteArray(8192)
-            while (!raw.finished()) {
-                val n = raw.inflate(buf)
-                if (n == 0 && raw.needsInput()) break
-                if (n > 0) out.write(buf, 0, n) else break
+            GZIPInputStream(ByteArrayInputStream(data), 16 * 1024).use { gz ->
+                val buf = ByteArray(16 * 1024)
+                while (true) {
+                    val n = gz.read(buf)
+                    if (n < 0) break
+                    if (out.size() + n > maxUnpackedBytes) throw ArchiveError.TooLarge()
+                    out.write(buf, 0, n)
+                }
             }
-            if (out.size() > 0 && raw.finished()) return out.toByteArray()
-        } catch (_: Exception) {
-        } finally {
-            raw.end()
-        }
-        try {
-            wrapped.setInput(deflated)
-            val out = java.io.ByteArrayOutputStream()
-            val buf = ByteArray(8192)
-            while (!wrapped.finished()) {
-                val n = wrapped.inflate(buf)
-                if (n == 0 && wrapped.needsInput()) break
-                if (n > 0) out.write(buf, 0, n) else break
-            }
-            if (out.size() == 0) throw ArchiveError.Corrupt("deflate stream")
-            return out.toByteArray()
         } catch (error: ArchiveError) {
             throw error
         } catch (_: Exception) {
             throw ArchiveError.Corrupt("deflate stream")
-        } finally {
-            wrapped.end()
         }
+        return out.toByteArray()
     }
 
     fun untar(tar: ByteArray): List<Entry> {
@@ -92,14 +54,22 @@ object TarGz {
             val prefix = field(header, 345, 155)
             val path = if (prefix.isEmpty()) name else "$prefix/$name"
             val sizeText = field(header, 124, 12).trim()
-            val size = sizeText.toIntOrNull(8) ?: throw ArchiveError.Corrupt("size of $path")
+            val size = sizeText.toIntOrNull(8)
+            if (size == null || size < 0 || size > maxUnpackedBytes) {
+                throw ArchiveError.Corrupt("size of $path")
+            }
             val type = header[156]
             val dataStart = offset + 512
-            if (dataStart + size > tar.size) throw ArchiveError.Corrupt("truncated $path")
+            if (dataStart.toLong() + size.toLong() > tar.size.toLong()) {
+                throw ArchiveError.Corrupt("truncated $path")
+            }
             if (type == '0'.code.toByte() || type == 0.toByte()) {
                 entries.add(Entry(path, tar.copyOfRange(dataStart, dataStart + size)))
             }
-            offset = dataStart + ((size + 511) / 512) * 512
+            val paddedBlocks = ((size.toLong() + 511L) / 512L) * 512L
+            val nextOffset = dataStart.toLong() + paddedBlocks
+            if (nextOffset > Int.MAX_VALUE.toLong()) throw ArchiveError.Corrupt("offset $path")
+            offset = nextOffset.toInt()
         }
         return entries
     }
@@ -164,11 +134,9 @@ class FirmwareUpdatePackage(
             val target = text.lineSequence().firstOrNull { it.startsWith("Target:") }
                 ?.removePrefix("Target:")?.trim().orEmpty()
             val ordered = files.sortedWith { lhs, rhs ->
-                when {
-                    lhs.path == "update.fuf" -> 1
-                    rhs.path == "update.fuf" -> -1
-                    else -> lhs.path.compareTo(rhs.path)
-                }
+                val l = if (lhs.path == "update.fuf") 1 else 0
+                val r = if (rhs.path == "update.fuf") 1 else 0
+                if (l != r) l.compareTo(r) else lhs.path.compareTo(rhs.path)
             }
             return FirmwareUpdatePackage(release, resolved, ordered, target)
         }

@@ -13,4 +13,6 @@
     <string name="bluetooth_location_permission">"ब्लूटूथ डिवाइस खोजने के लिए Android 11 को स्थान की अनुमति चाहिए। FlipperHero आपके स्थान का उपयोग नहीं करता।"</string>
     <string name="bluetooth_location_disabled">"Android में स्थान चालू करें और ब्लूटूथ डिवाइस फिर से खोजें। FlipperHero आपका स्थान नहीं पढ़ता।"</string>
     <string name="bluetooth_pairing">"Android में पेयरिंग की पुष्टि करें। यदि कोई डायलॉग न दिखे, तो ब्लूटूथ पेयरिंग सूचना खोलें और Flipper पर दिए निर्देशों का पालन करें।"</string>
+    <string name="scan">"स्कैन करें"</string>
+    <string name="update">"अपडेट करें"</string>
 </resources>

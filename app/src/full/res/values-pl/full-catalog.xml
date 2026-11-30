@@ -1,39 +1,50 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="k16431a95976e" formatted="false">"Inna operacja Maraudera już trwa"</string>
-    <string name="k41b4f6a3e61e">"Uzbrój tryb engagement (%1$s)%2$s"</string>
-    <string name="kbfddfe24d657" formatted="false">"Aktywuj tryb engagement..."</string>
-    <string name="k396932526642" formatted="false">"skrypty Bad KB startują bez naciskania Run"</string>
-    <string name="kca09c54bff74" formatted="false">"Możliwości"</string>
-    <string name="k06114a8ade22">"Zbierz ostatnie %1$s wpisów audytu w raport z engagementu"</string>
-    <string name="k4db432feeef9" formatted="false">"Rozbrój tryb engagement"</string>
-    <string name="k5a0f06c6e948">"Ustaw pin GPIO %1$s na %2$s"</string>
-    <string name="ked371761db85" formatted="false">"Zakończ tryb engagement"</string>
-    <string name="k331ff05d9dc3" formatted="false">"Kończy tryb engagement; agent znów pyta."</string>
-    <string name="k5a63bb5966d4" formatted="false">"Tryb engagement aktywny"</string>
-    <string name="kf68d25d8f480" formatted="false">"Tryb engagement"</string>
-    <string name="k9cf579277ea7" formatted="false">"Tryb engagement jest wyłączony."</string>
-    <string name="k0ddb74423644" formatted="false">"Eksportuj raport"</string>
-    <string name="k10b781509d0d" formatted="false">"Do autoryzowanych engagementów: z góry zatwierdza działania tej sesji, aby agent pracował bez pytania o każdy krok. Zablokowane ścieżki pozostają zablokowane, wszystko jest audytowane, a rozłączenie lub restart aplikacji go rozbraja. Agent może o to poprosić na czacie, ale tylko ty to potwierdzasz."</string>
-    <string name="k427e61efef36" formatted="false">"Przytrzymaj, aby uzbroić"</string>
-    <string name="k44999b07787e" formatted="false">"Nieprawidłowe parametry Maraudera"</string>
-    <string name="kfd09524ab782" formatted="false">"Marauder nie zaakceptował wybranego celu"</string>
-    <string name="k0eadefa12b6d" formatted="false">"Surowe polecenia sięgają wszystkiego, co udostępnia firmware, także ścieżek chronionych przez zwykłe narzędzia. Uruchomione skrypty Bad KB wpisują tekst na komputer, do którego podpięty jest Flipper."</string>
-    <string name="k3fef64768db0" formatted="false">"Surowe polecenia urządzenia (rpc_raw)"</string>
-    <string name="k1455ff1dcd07">"Odczytaj poziom pinu GPIO %1$s"</string>
-    <string name="k1e9aad06e6b7">"Wykonaj operację Marauder %1$s"</string>
-    <string name="kf82fad3f3930" formatted="false">"Wykonuj działania bez pytań"</string>
-    <string name="k68b9e08b8b86" formatted="false">"Notatka o zakresie, np. klient lub miejsce"</string>
-    <string name="kfa8f03871d20">"Wyślij surowe polecenie urządzenia %1$s"</string>
-    <string name="k4612691534be">"Ustaw pin GPIO %1$s jako wejście"</string>
-    <string name="kc2b6424fe779">"Ustaw pin GPIO %1$s jako wyjście"</string>
-    <string name="kd60c4751fe70" formatted="false">"Uruchamiaj skrypty Bad KB (badusb_execute)"</string>
-    <string name="k6823e38a98a3">"Uruchom teraz skrypt Bad KB %1$s na Flipperze"</string>
-    <string name="k9f9d538ba036">"steruje pinem GPIO %1$s na złączu rozszerzeń"</string>
-    <string name="kecefc54e7273" formatted="false">"kończy tryb engagement; agent znów pyta"</string>
-    <string name="k7aaa79284851">"podaje %1$s na pin GPIO %2$s"</string>
-    <string name="kb1c74918feaa" formatted="false">"surowe polecenia urządzenia mogą sięgnąć wszystkiego, co udostępnia firmware"</string>
-    <string name="k13b482620026">"odczytuje pin GPIO %1$s, nic nie zmienia"</string>
-    <string name="k71762ffac238">"przekonfigurowuje pin GPIO %1$s na złączu rozszerzeń"</string>
-    <string name="k924c166ef159" formatted="false">"wysyła surowe polecenie urządzenia z pominięciem zwykłych kontroli narzędzi"</string>
+    <string name="fh_another_marauder_operation_is_running_1643" formatted="false">"Inna operacja Maraudera już trwa"</string>
+    <string name="fh_arm_engagement_mode_41b4">"Uzbrój tryb engagement (%1$s)%2$s"</string>
+    <string name="fh_arm_engagement_mode_bfdd" formatted="false">"Aktywuj tryb engagement..."</string>
+    <string name="fh_armed_1745">"Aktywny (%1$s)"</string>
+    <string name="fh_bad_kb_scripts_start_without_anyone_pressing_run_3969" formatted="false">"skrypty Bad KB startują bez naciskania Run"</string>
+    <string name="fh_capabilities_ca09" formatted="false">"Możliwości"</string>
+    <string name="fh_compile_the_last_lld_audit_entries_into_an_engag_0611">"Zbierz ostatnie %1$s wpisów audytu w raport z engagementu"</string>
+    <string name="fh_disarm_f26d" formatted="false">"Rozbrój"</string>
+    <string name="fh_disarm_engagement_mode_4db4" formatted="false">"Rozbrój tryb engagement"</string>
+    <string name="fh_drive_gpio_pin_5a0f">"Ustaw pin GPIO %1$s na %2$s"</string>
+    <string name="fh_engaged_3f4a" formatted="false">"ZAANGAŻOWANY"</string>
+    <string name="fh_end_engagement_mode_ed37" formatted="false">"Zakończ tryb engagement"</string>
+    <string name="fh_ends_engagement_mode_the_agent_asks_again_331f" formatted="false">"Kończy tryb engagement; agent znów pyta."</string>
+    <string name="fh_engagement_active_5a63" formatted="false">"Tryb engagement aktywny"</string>
+    <string name="fh_engagement_mode_f68d" formatted="false">"Tryb engagement"</string>
+    <string name="fh_engagement_mode_is_off_9cf5" formatted="false">"Tryb engagement jest wyłączony."</string>
+    <string name="fh_export_report_0ddb" formatted="false">"Eksportuj raport"</string>
+    <string name="fh_for_authorized_engagements_pre_approves_actions_10b7" formatted="false">"Do autoryzowanych engagementów: z góry zatwierdza działania tej sesji, aby agent pracował bez pytania o każdy krok. Zablokowane ścieżki pozostają zablokowane, wszystko jest audytowane, a rozłączenie lub restart aplikacji go rozbraja. Agent może o to poprosić na czacie, ale tylko ty to potwierdzasz."</string>
+    <string name="fh_hold_to_arm_427e" formatted="false">"Przytrzymaj, aby uzbroić"</string>
+    <string name="fh_invalid_marauder_parameters_4499" formatted="false">"Nieprawidłowe parametry Maraudera"</string>
+    <string name="fh_marauder_did_not_accept_the_selected_target_fd09" formatted="false">"Marauder nie zaakceptował wybranego celu"</string>
+    <string name="fh_raw_commands_can_reach_anything_the_firmware_exp_0ead" formatted="false">"Surowe polecenia sięgają wszystkiego, co udostępnia firmware, także ścieżek chronionych przez zwykłe narzędzia. Uruchomione skrypty Bad KB wpisują tekst na komputer, do którego podpięty jest Flipper."</string>
+    <string name="fh_raw_device_commands_rpc_raw_3fef" formatted="false">"Surowe polecenia urządzenia (rpc_raw)"</string>
+    <string name="fh_read_the_level_of_gpio_pin_1455">"Odczytaj poziom pinu GPIO %1$s"</string>
+    <string name="fh_run_marauder_operation_1e9a">"Wykonaj operację Marauder %1$s"</string>
+    <string name="fh_run_actions_without_prompts_f82f" formatted="false">"Wykonuj działania bez pytań"</string>
+    <string name="fh_scope_4651" formatted="false">"Zakres"</string>
+    <string name="fh_scope_note_e_g_client_name_or_location_68b9" formatted="false">"Notatka o zakresie, np. klient lub miejsce"</string>
+    <string name="fh_send_the_raw_device_command_fa8f">"Wyślij surowe polecenie urządzenia %1$s"</string>
+    <string name="fh_set_gpio_pin_to_input_4612">"Ustaw pin GPIO %1$s jako wejście"</string>
+    <string name="fh_set_gpio_pin_to_output_c2b6">"Ustaw pin GPIO %1$s jako wyjście"</string>
+    <string name="fh_shown_on_the_banner_and_given_to_the_agent_so_it_213e" formatted="false">"Pokazywana w banerze i przekazywana agentowi, żeby wiedział, co jest w zakresie."</string>
+    <string name="fh_start_bad_kb_scripts_badusb_execute_d60c" formatted="false">"Uruchamiaj skrypty Bad KB (badusb_execute)"</string>
+    <string name="fh_start_the_bad_kb_script_on_the_flipper_now_6823">"Uruchom teraz skrypt Bad KB %1$s na Flipperze"</string>
+    <string name="fh_the_agent_runs_actions_without_asking_scope_c12b">"Agent wykonuje działania bez pytania. Zakres: %1$s"</string>
+    <string name="fh_the_agent_runs_actions_without_asking_stay_in_sc_e413" formatted="false">"Agent wykonuje działania bez pytania. Trzymaj się zakresu."</string>
+    <string name="fh_captures_nearby_wi_fi_traffic_61ae" formatted="false">"przechwytuje pobliski ruch Wi-Fi"</string>
+    <string name="fh_drives_gpio_pin_from_the_expansion_header_9f9d">"steruje pinem GPIO %1$s na złączu rozszerzeń"</string>
+    <string name="fh_ends_engagement_mode_the_agent_asks_again_ecef" formatted="false">"kończy tryb engagement; agent znów pyta"</string>
+    <string name="fh_engaged_325e" formatted="false">"engagement"</string>
+    <string name="fh_puts_on_gpio_pin_7aaa">"podaje %1$s na pin GPIO %2$s"</string>
+    <string name="fh_raw_device_commands_can_reach_anything_the_firmw_b1c7" formatted="false">"surowe polecenia urządzenia mogą sięgnąć wszystkiego, co udostępnia firmware"</string>
+    <string name="fh_reads_gpio_pin_changes_nothing_13b4">"odczytuje pin GPIO %1$s, nic nie zmienia"</string>
+    <string name="fh_reconfigures_gpio_pin_on_the_expansion_header_7176">"przekonfigurowuje pin GPIO %1$s na złączu rozszerzeń"</string>
+    <string name="fh_sends_a_raw_device_command_that_bypasses_the_nor_924c" formatted="false">"wysyła surowe polecenie urządzenia z pominięciem zwykłych kontroli narzędzi"</string>
+    <string name="fh_starts_a_wi_fi_scan_e611" formatted="false">"rozpoczyna skanowanie Wi-Fi"</string>
+    <string name="fh_types_a_keystroke_injection_script_into_the_conn_516f" formatted="false">"sam wpisuje skrypt iniekcji klawiszy na podłączoną maszynę"</string>
 </resources>

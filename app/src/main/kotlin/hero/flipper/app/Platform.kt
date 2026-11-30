@@ -2,17 +2,23 @@ package hero.flipper.app
 
 import android.content.Context
 import android.os.Bundle
+import android.security.keystore.KeyGenParameterSpec
+import android.security.keystore.KeyProperties
 import android.speech.RecognitionListener
 import android.speech.RecognizerIntent
 import android.speech.SpeechRecognizer
 import android.speech.tts.TextToSpeech
 import android.speech.tts.UtteranceProgressListener
+import android.util.Base64
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
-import androidx.security.crypto.EncryptedSharedPreferences
-import androidx.security.crypto.MasterKey
+import java.security.KeyStore
+import javax.crypto.Cipher
+import javax.crypto.KeyGenerator
+import javax.crypto.SecretKey
+import javax.crypto.spec.GCMParameterSpec
 import kotlinx.coroutines.flow.first
 
 private val Context.heroStore by preferencesDataStore(name = "hero")
@@ -39,16 +45,18 @@ class HeroPrefs(private val context: Context) {
 
     suspend fun load(): StoredPrefs {
         val prefs = context.heroStore.data.first()
+        val chosenProvider = prefs[provider] ?: "openrouter"
+        val fallbackProvider = hero.flipper.agent.AIProvider.from(chosenProvider)
         return StoredPrefs(
             autoApproveMedium = prefs[autoApprove] ?: false,
             autoConnect = prefs[autoConnect] ?: true,
             readAloud = prefs[readAloud] ?: false,
-            model = prefs[modelFor(prefs[provider] ?: "openrouter")]
+            model = prefs[modelFor(chosenProvider)]
                 ?: prefs[model]
-                ?: (hero.flipper.agent.AIProvider.from(prefs[provider] ?: "openrouter")?.defaultModel ?: ""),
-            provider = prefs[provider] ?: "openrouter",
-            baseURL = prefs[urlFor(prefs[provider] ?: "openrouter")]
-                ?: (hero.flipper.agent.AIProvider.from(prefs[provider] ?: "openrouter")?.baseURL ?: ""),
+                ?: (fallbackProvider?.defaultModel ?: ""),
+            provider = chosenProvider,
+            baseURL = prefs[urlFor(chosenProvider)]
+                ?: (fallbackProvider?.baseURL ?: ""),
             lastDeviceAddress = prefs[lastDeviceAddress] ?: "",
         )
     }
@@ -73,31 +81,78 @@ class HeroPrefs(private val context: Context) {
     }
 }
 
-/** Keystore-backed provider keys. Tool results never receive these values. */
+/** Android Keystore AES-256-GCM backed provider keys. Tool results never receive these values. */
 class ProviderSecrets(context: Context) {
-    private val prefs = EncryptedSharedPreferences.create(
-        context,
-        "provider_keys",
-        MasterKey.Builder(context).setKeyScheme(MasterKey.KeyScheme.AES256_GCM).build(),
-        EncryptedSharedPreferences.PrefKeyEncryptionScheme.AES256_SIV,
-        EncryptedSharedPreferences.PrefValueEncryptionScheme.AES256_GCM,
-    )
+    private val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
 
+    @Synchronized
     fun store(provider: String, key: String) {
-        prefs.edit().putString(provider, key).apply()
+        val cipher = Cipher.getInstance(TRANSFORMATION).apply {
+            init(Cipher.ENCRYPT_MODE, secretKey())
+        }
+        val iv = cipher.iv
+        require(iv.isNotEmpty() && iv.size <= 64) { "Unexpected GCM IV length" }
+        val ciphertext = cipher.doFinal(key.toByteArray(Charsets.UTF_8))
+        val payload = byteArrayOf(iv.size.toByte()) + iv + ciphertext
+        prefs.edit().putString(provider, Base64.encodeToString(payload, Base64.NO_WRAP)).apply()
     }
 
+    @Synchronized
     fun remove(provider: String) {
         prefs.edit().remove(provider).apply()
     }
 
+    @Synchronized
     fun stored(provider: String): Boolean = !prefs.getString(provider, null).isNullOrEmpty()
 
-    fun read(provider: String): String? = prefs.getString(provider, null)?.takeIf { it.isNotEmpty() }
+    @Synchronized
+    fun read(provider: String): String? {
+        val encoded = prefs.getString(provider, null) ?: return null
+        return try {
+            val payload = Base64.decode(encoded, Base64.DEFAULT)
+            if (payload.isEmpty()) return null
+            val ivLength = payload[0].toInt() and 0xFF
+            if (ivLength !in 12..64 || payload.size <= 1 + ivLength) return null
+            val iv = payload.copyOfRange(1, 1 + ivLength)
+            val ciphertext = payload.copyOfRange(1 + ivLength, payload.size)
+            val cipher = Cipher.getInstance(TRANSFORMATION).apply {
+                init(Cipher.DECRYPT_MODE, secretKey(), GCMParameterSpec(GCM_TAG_BITS, iv))
+            }
+            cipher.doFinal(ciphertext).toString(Charsets.UTF_8).takeIf { it.isNotEmpty() }
+        } catch (_: Exception) {
+            null
+        }
+    }
+
+    private fun secretKey(): SecretKey {
+        val store = KeyStore.getInstance(ANDROID_KEYSTORE).apply { load(null) }
+        val existing = store.getKey(KEY_ALIAS, null) as? SecretKey
+        if (existing != null) return existing
+        val generator = KeyGenerator.getInstance(KeyProperties.KEY_ALGORITHM_AES, ANDROID_KEYSTORE)
+        val spec = KeyGenParameterSpec.Builder(
+            KEY_ALIAS,
+            KeyProperties.PURPOSE_ENCRYPT or KeyProperties.PURPOSE_DECRYPT,
+        )
+            .setBlockModes(KeyProperties.BLOCK_MODE_GCM)
+            .setEncryptionPaddings(KeyProperties.ENCRYPTION_PADDING_NONE)
+            .setKeySize(256)
+            .build()
+        generator.init(spec)
+        return generator.generateKey()
+    }
+
+    private companion object {
+        const val ANDROID_KEYSTORE = "AndroidKeyStore"
+        const val PREFS_NAME = "provider_keys_v2"
+        const val KEY_ALIAS = "hero_provider_key_v2"
+        const val TRANSFORMATION = "AES/GCM/NoPadding"
+        const val GCM_TAG_BITS = 128
+    }
 }
 
 class ReadAloud(context: Context) {
     private val tts = TextToSpeech(context) { }
+    @Volatile
     var speaking: Boolean = false
         private set
 
@@ -110,7 +165,8 @@ class ReadAloud(context: Context) {
     }
 
     fun speak(text: String) {
-        tts.speak(text, TextToSpeech.QUEUE_FLUSH, null, "hero")
+        val plain = stripMarkdown(text)
+        if (plain.isNotEmpty()) tts.speak(plain, TextToSpeech.QUEUE_FLUSH, null, "hero")
     }
 
     fun stop() {
@@ -119,20 +175,40 @@ class ReadAloud(context: Context) {
     }
 
     fun shutdown() { tts.shutdown() }
+
+    companion object {
+        internal fun stripMarkdown(markdown: String): String = markdown
+            .replace(Regex("```[a-zA-Z0-9_-]*\\n?"), " ")
+            .replace("```", " ")
+            .replace(Regex("\\[([^\\]]+)]\\([^)]+\\)"), "$1")
+            .replace(Regex("`([^`]*)`"), "$1")
+            .replace(Regex("(?m)^\\s{0,3}#{1,6}\\s+"), "")
+            .replace(Regex("(?m)^\\s{0,3}>+\\s?"), "")
+            .replace(Regex("(?m)^\\s{0,3}(?:[-*+]|\\d+\\.)\\s+"), "")
+            .replace(Regex("[*_~]{1,3}"), "")
+            .replace(Regex("\\s+"), " ")
+            .trim()
+    }
 }
 
 class VoiceInput(context: Context) {
     private val recognizer = SpeechRecognizer.createSpeechRecognizer(context)
+    private var listening = false
 
     fun listen(onText: (String) -> Unit, onError: (String) -> Unit) {
+        listening = true
         recognizer.setRecognitionListener(object : RecognitionListener {
             override fun onReadyForSpeech(params: Bundle?) {}
             override fun onBeginningOfSpeech() {}
             override fun onRmsChanged(rmsdB: Float) {}
             override fun onBufferReceived(buffer: ByteArray?) {}
-            override fun onEndOfSpeech() {}
-            override fun onError(error: Int) { onError("Speech input failed ($error)") }
+            override fun onEndOfSpeech() { listening = false }
+            override fun onError(error: Int) {
+                listening = false
+                onError("Speech input failed ($error)")
+            }
             override fun onResults(results: Bundle?) {
+                listening = false
                 val text = results?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)?.firstOrNull().orEmpty()
                 if (text.isNotEmpty()) onText(text)
             }
@@ -145,8 +221,13 @@ class VoiceInput(context: Context) {
     }
 
     fun stop() {
-        recognizer.stopListening()
+        if (!listening) return
+        listening = false
+        runCatching { recognizer.stopListening() }
     }
 
-    fun destroy() { recognizer.destroy() }
+    fun destroy() {
+        listening = false
+        runCatching { recognizer.destroy() }
+    }
 }

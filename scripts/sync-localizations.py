@@ -11,19 +11,56 @@ parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument("--ios", type=Path, required=True, help="Path to the iOS source checkout")
 args = parser.parse_args()
 root = Path(__file__).resolve().parents[1]
-sources = ["App/Localizable.xcstrings", "Sources/AgentKit/Resources/Localizable.xcstrings",
-           "Sources/FlipperKit/Resources/Localizable.xcstrings", "App/AppShortcuts.xcstrings"]
+sources = [
+    "App/Localizable.xcstrings",
+    "Sources/AgentKit/Resources/Localizable.xcstrings",
+    "Sources/FlipperKit/Resources/Localizable.xcstrings",
+    "App/AppShortcuts.xcstrings",
+]
 entries = {}
 for source in sources:
     entries.update(json.loads((args.ios / source).read_text())["strings"])
-languages = {"en": "values", "de": "values-de", "fr": "values-fr", "es": "values-es",
-             "pt-BR": "values-pt-rBR", "it": "values-it", "ru": "values-ru", "uk": "values-uk",
-             "pl": "values-pl", "tr": "values-tr", "ar": "values-ar", "hi": "values-hi",
-             "zh-Hans": "values-zh-rCN", "ja": "values-ja", "ko": "values-ko"}
+
+languages = {
+    "en": "values",
+    "de": "values-de",
+    "fr": "values-fr",
+    "es": "values-es",
+    "pt-BR": "values-pt-rBR",
+    "it": "values-it",
+    "ru": "values-ru",
+    "uk": "values-uk",
+    "pl": "values-pl",
+    "tr": "values-tr",
+    "ar": "values-ar",
+    "hi": "values-hi",
+    "zh-Hans": "values-zh-rCN",
+    "ja": "values-ja",
+    "ko": "values-ko",
+}
+
 placeholder = re.compile(r"%(?:(\d+)\$)?(?:@|llu|lld|lu|ld|u|d|s)")
+ios_only = re.compile(r"\b(?:iOS|iPhone|Keychain|Siri|App Store|Live Activity)\b")
+full_only = re.compile(
+    r"engagement|\bengaged\b|\barmed\b|\bdisarm\b|rpc_raw|badusb_execute|auto_badusb|raw_rpc|"
+    r"raw device|raw rpc|raw command|gpio|marauder|Wi-Fi scan|Wi-Fi traffic|hold to arm|"
+    r"scope note|export report|\bcapabilities\b|\bscope\b|run actions without prompts|"
+    r"Bad KB scripts|Start the Bad KB script|keystroke-injection script into the connected machine",
+    re.I,
+)
 
 
-def android_text(text):
+def make_resource_id(key: str, used: set[str]) -> str:
+    slug = re.sub(r"[^a-z0-9]+", "_", key.lower()).strip("_")[:48].strip("_") or "str"
+    digest = hashlib.sha1(key.encode("utf-8")).hexdigest()
+    candidate = f"fh_{slug}_{digest[:4]}"
+    if candidate in used:
+        candidate = f"fh_{slug}_{digest[:8]}"
+    used.add(candidate)
+    return candidate
+
+
+def android_text(text: str) -> str:
     position = 0
 
     def convert(match):
@@ -31,21 +68,23 @@ def android_text(text):
         position += 1
         return f"%{match.group(1) or position}$s"
 
-    # Only genuine formatting strings need escaped literal percentage signs.
     if placeholder.search(text):
-        # Consume %% atomically so a literal percent stays a single percent after formatting.
-        text = re.sub(r"%%|%(?:(\d+)\$)?(?:@|llu|lld|lu|ld|u|d|s)|%",
-                      lambda match: convert(match) if placeholder.fullmatch(match.group()) else "%%", text)
+        text = re.sub(
+            r"%%|%(?:(\d+)\$)?(?:@|llu|lld|lu|ld|u|d|s)|%",
+            lambda match: convert(match) if placeholder.fullmatch(match.group()) else "%%",
+            text,
+        )
     else:
         text = text.replace("%%", "%")
     return '"' + escape(text.replace("\\", "\\\\").replace('"', '\\"').replace("\n", "\\n")) + '"'
 
 
-keys = sorted(key for key in entries if key and "${" not in key)
-ids = {key: "k" + hashlib.sha1(key.encode()).hexdigest()[:12] for key in keys}
-full_only = re.compile(r"engagement|rpc_raw|badusb_execute|raw device|raw rpc|raw commands|gpio|marauder|hold to arm|scope note|export report|capabilities|run actions without prompts|Bad KB scripts start|Start the Bad KB script", re.I)
+keys = sorted(key for key in entries if key and "${" not in key and not ios_only.search(key))
+used_ids: set[str] = set()
+ids = {key: make_resource_id(key, used_ids) for key in keys}
 common_keys = [key for key in keys if not full_only.search(key)]
 full_keys = [key for key in keys if full_only.search(key)]
+
 for language, directory in languages.items():
     for flavor, selected_keys in [("main", common_keys), ("full", full_keys)]:
         lines = ['<?xml version="1.0" encoding="utf-8"?>', "<resources>"]
@@ -53,7 +92,9 @@ for language, directory in languages.items():
             translations = entries[key].get("localizations", {})
             unit = translations.get(language, {}).get("stringUnit", {})
             text = unit.get("value", key)
-            formatting = '' if placeholder.search(key) else ' formatted="false"'
+            if language == "ja":
+                text = text.replace("iPhone", "スマートフォン")
+            formatting = "" if placeholder.search(key) else ' formatted="false"'
             lines.append(f'    <string name="{ids[key]}"{formatting}>{android_text(text)}</string>')
         lines.append("</resources>")
         filename = "full-catalog.xml" if flavor == "full" else "catalog.xml"
@@ -64,10 +105,18 @@ for language, directory in languages.items():
 catalog = root / "app/src/main/kotlin/hero/flipper/app/Catalog.kt"
 header = catalog.read_text().split("    private val ids:")[0]
 mapping = [f"        {json.dumps(key, ensure_ascii=False)} to R.string.{ids[key]}," for key in common_keys]
-catalog.write_text(header + "    private val ids: Map<String, Int> = mapOf(\n" + "\n".join(mapping) + "\n    ) + editionStringIds\n}\n")
+catalog.write_text(
+    header + "    private val ids: Map<String, Int> = mapOf(\n" + "\n".join(mapping) + "\n    ) + editionStringIds\n}\n"
+)
+
 for flavor in ["full", "play"]:
     mapping = [f"    {json.dumps(key, ensure_ascii=False)} to R.string.{ids[key]}," for key in full_keys] if flavor == "full" else []
-    text = "package hero.flipper.app\n\n// Generated by scripts/sync-localizations.py\ninternal val editionStringIds: Map<String, Int> = "
+    text = (
+        "package hero.flipper.app\n\n"
+        "// Generated by scripts/sync-localizations.py\n"
+        "internal val editionStringIds: Map<String, Int> = "
+    )
     text += "mapOf(\n" + "\n".join(mapping) + "\n)\n" if mapping else "emptyMap()\n"
     (root / f"app/src/{flavor}/kotlin/hero/flipper/app/EditionStrings.kt").write_text(text)
+
 print(f"Synced {len(common_keys)} common and {len(full_keys)} full-edition strings in {len(languages)} languages")

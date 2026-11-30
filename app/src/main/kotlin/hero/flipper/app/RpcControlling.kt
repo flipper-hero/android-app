@@ -4,7 +4,6 @@ import hero.flipper.agent.FlipperControlling
 import hero.flipper.kit.FlipperApp
 import hero.flipper.kit.FlipperDirEntry
 import hero.flipper.kit.FlipperError
-import hero.flipper.kit.FlipperGpioPin
 import hero.flipper.kit.FlipperKey
 import hero.flipper.kit.FlipperRpcClient
 import hero.flipper.kit.FlipperScreenFrame
@@ -34,19 +33,6 @@ class RpcControlling(private val rpc: FlipperRpcClient) : FlipperControlling {
     override suspend fun customDeviceName(): String? = rpc.customDeviceName()
     override suspend fun captureScreen(timeout: Duration): FlipperScreenFrame = rpc.captureScreen(timeout)
     override suspend fun press(key: FlipperKey, long: Boolean) = rpc.press(key, long)
-
-    override suspend fun headerSetMode(pin: String, output: Boolean, pullUp: Boolean?) {
-        rpc.headerSetMode(pinOf(pin), output, pullUp)
-    }
-
-    override suspend fun headerRead(pin: String): Boolean = rpc.headerRead(pinOf(pin))
-
-    override suspend fun headerWrite(pin: String, level: Boolean) {
-        rpc.headerWrite(pinOf(pin), level)
-    }
-
-    private fun pinOf(pin: String): FlipperGpioPin =
-        FlipperGpioPin.parse(pin) ?: throw FlipperError.InvalidPath(pin)
 }
 
 /** The device the agent talks to. Swapped when Bluetooth connects or drops. */

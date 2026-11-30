@@ -85,8 +85,11 @@ object FlipperName {
     fun validate(name: String): String {
         val trimmed = name.trim()
         if (trimmed.isEmpty()) throw NameError.Empty()
-        if (trimmed.length > maxLength) throw NameError.TooLong(trimmed.length)
-        if (!trimmed.all { it.isLetterOrDigit() || it == '-' || it == '_' }) throw NameError.InvalidCharacters()
+        val utf8Count = trimmed.toByteArray(Charsets.UTF_8).size
+        if (utf8Count > maxLength) throw NameError.TooLong(utf8Count)
+        if (!trimmed.all { it in 'a'..'z' || it in 'A'..'Z' || it in '0'..'9' || it == '-' || it == '_' }) {
+            throw NameError.InvalidCharacters()
+        }
         return trimmed
     }
 
@@ -99,12 +102,5 @@ object FlipperName {
             return value.ifEmpty { null }
         }
         return null
-    }
-}
-
-enum class FlipperGpioPin { Pc0, Pc1, Pc3, Pb2, Pb3, Pa4, Pa6, Pa7;
-    val wire: String get() = name.lowercase()
-    companion object {
-        fun parse(raw: String): FlipperGpioPin? = entries.firstOrNull { it.wire == raw.lowercase() }
     }
 }

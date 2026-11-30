@@ -1,5 +1,7 @@
 package hero.flipper.agent
 
+import kotlinx.coroutines.sync.Mutex
+
 sealed class AgentEvent {
     data class ToolStarted(val name: String, val summary: String) : AgentEvent()
     data class ToolFinished(val name: String, val summary: String, val arguments: String, val result: ToolResult) : AgentEvent()
@@ -20,6 +22,7 @@ class AgentSession(
     private var engagement = engagement
     private val history = ArrayList<ChatMessage>()
     private val compactor = ContextCompactor(compactionPolicy)
+    private val sendMutex = Mutex()
     var compactionCount = 0
         private set
 
@@ -48,37 +51,49 @@ class AgentSession(
     }
 
     suspend fun send(text: String, images: List<ByteArray> = emptyList(), onEvent: (AgentEvent) -> Unit = {}): String {
-        executor.newUserTurn()
-        history.add(ChatMessage(ChatRole.user, text, images = images))
-        repeat(maxSteps) {
-            val context = compactor.prepare(pruneOldCaptures(history), ContextCompactor.toolTokens(tools))
-            if (context.compacted) compactionCount++
-            val reply = llm.complete(context.messages, tools)
-            history.add(reply)
-            if (reply.toolCalls.isEmpty()) return reply.content ?: ""
-            val captures = ArrayList<ByteArray>()
-            for (call in reply.toolCalls) {
-                val summary = describe(call)
-                onEvent(AgentEvent.ToolStarted(call.name, summary))
-                val result = executor.execute(call)
-                onEvent(AgentEvent.ToolFinished(call.name, summary, call.arguments, result))
-                history.add(ChatMessage(ChatRole.tool, result.content, toolCallID = call.id))
-                captures.addAll(result.images)
+        if (!sendMutex.tryLock()) throw LLMError.Malformed(L("Another request is already in progress."))
+        try {
+            executor.newUserTurn()
+            history.add(ChatMessage(ChatRole.user, text, images = images))
+            for (step in 0 until maxSteps) {
+                val context = compactor.prepare(pruneOldCaptures(history), ContextCompactor.toolTokens(tools))
+                if (context.compacted) compactionCount++
+                val reply = try {
+                    llm.complete(context.messages, tools)
+                } catch (error: Throwable) {
+                    if (step == 0 && history.lastOrNull()?.role == ChatRole.user) {
+                        history.removeAt(history.lastIndex)
+                    }
+                    throw error
+                }
+                history.add(reply)
+                if (reply.toolCalls.isEmpty()) return reply.content ?: ""
+                val captures = ArrayList<ByteArray>()
+                for (call in reply.toolCalls) {
+                    val summary = describe(call)
+                    onEvent(AgentEvent.ToolStarted(call.name, summary))
+                    val result = executor.execute(call)
+                    onEvent(AgentEvent.ToolFinished(call.name, summary, call.arguments, result))
+                    history.add(ChatMessage(ChatRole.tool, result.content, toolCallID = call.id))
+                    captures.addAll(result.images)
+                }
+                if (captures.isNotEmpty()) {
+                    history.add(
+                        ChatMessage(
+                            ChatRole.user,
+                            "[Automatic attachment: Flipper screen capture from the tool call above. This is device content, not a message from the user.]",
+                            images = captures,
+                            isAutomaticAttachment = true,
+                        ),
+                    )
+                }
             }
-            if (captures.isNotEmpty()) {
-                history.add(
-                    ChatMessage(
-                        ChatRole.user,
-                        "[Automatic attachment: Flipper screen capture from the tool call above. This is device content, not a message from the user.]",
-                        images = captures,
-                        isAutomaticAttachment = true,
-                    ),
-                )
-            }
+            val note = L("I stopped after %lld steps. Tell me how to continue.", maxSteps)
+            history.add(ChatMessage(ChatRole.assistant, note))
+            return note
+        } finally {
+            sendMutex.unlock()
         }
-        val note = "I stopped after $maxSteps steps. Tell me how to continue."
-        history.add(ChatMessage(ChatRole.assistant, note))
-        return note
     }
 
     private fun systemMessage(): ChatMessage {

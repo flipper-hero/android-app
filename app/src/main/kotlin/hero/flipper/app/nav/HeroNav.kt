@@ -1,5 +1,10 @@
 package hero.flipper.app.nav
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+
 /** Section order matches the iOS tab bar: Device, Remote, Files, Agent, Settings. */
 enum class HeroSection(val title: String) {
     Device("Device"),
@@ -21,19 +26,21 @@ enum class ConfirmKind { Restart, Firmware }
 class HeroNav(
     section: HeroSection = HeroSection.Device,
 ) {
-    var section: HeroSection = section
+    var section: HeroSection by mutableStateOf(section)
         private set
 
     private val stacks: MutableMap<HeroSection, ArrayDeque<String>> =
         HeroSection.entries.associateWith { ArrayDeque<String>() }.toMutableMap()
 
-    var approvalVisible: Boolean = false
+    private var filesStackDepth by mutableIntStateOf(0)
+
+    var approvalVisible: Boolean by mutableStateOf(false)
         private set
 
-    var confirm: ConfirmKind? = null
+    var confirm: ConfirmKind? by mutableStateOf(null)
         private set
 
-    var renameVisible: Boolean = false
+    var renameVisible: Boolean by mutableStateOf(false)
         private set
 
     /** Remote and the D-pad stay left-to-right even when the rest of the UI is RTL. */
@@ -46,10 +53,16 @@ class HeroNav(
     fun pushFilePreview() {
         require(section == HeroSection.Files)
         stacks.getValue(HeroSection.Files).addLast(FilesRoute.Preview.name)
+        syncFilesDepth()
     }
 
     fun filesRoute(): FilesRoute =
-        if (stacks.getValue(HeroSection.Files).isEmpty()) FilesRoute.List else FilesRoute.Preview
+        if (filesStackDepth == 0) FilesRoute.List else FilesRoute.Preview
+
+    fun clearFilesPreview() {
+        stacks.getValue(HeroSection.Files).clear()
+        syncFilesDepth()
+    }
 
     fun showApproval() {
         approvalVisible = true
@@ -69,6 +82,7 @@ class HeroNav(
         val stack = stacks.getValue(section)
         if (stack.isNotEmpty()) {
             stack.removeLast()
+            if (section == HeroSection.Files) syncFilesDepth()
             return true
         }
         return false
@@ -102,4 +116,8 @@ class HeroNav(
     }
 
     fun destinationOrder(): List<HeroSection> = HeroSection.entries
+
+    private fun syncFilesDepth() {
+        filesStackDepth = stacks.getValue(HeroSection.Files).size
+    }
 }

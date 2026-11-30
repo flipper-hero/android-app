@@ -8,50 +8,59 @@ import org.json.JSONObject
 
 data class BadUsbExecute(val path: String) : AgentCall {
     override val toolName = "badusb_execute"
-    override val summary = "Start the Bad KB script $path on the Flipper now"
+    override val summary: String get() = L("Start the Bad KB script %@ on the Flipper now", path)
 }
 
 data class MarauderCall(val action: String, val mode: String = "", val seconds: Int = 2, val index: Int? = null) : AgentCall {
     override val toolName = "marauder"
-    override val summary = "Run Marauder $action" + (if (mode.isEmpty()) "" else " $mode") +
-        (if (index == null) "" else " target $index")
+    override val summary: String
+        get() {
+            val op = buildString {
+                append(action)
+                if (mode.isNotEmpty()) append(" $mode")
+                if (index != null) append(" target $index")
+            }
+            return L("Run Marauder operation %@", op)
+        }
     override val alwaysAsk = action == "attack"
 }
 
 data class HeaderConfigure(val pin: String, val output: Boolean, val pullUp: Boolean?) : AgentCall {
     override val toolName = "gpio"
-    override val summary = if (output) "Set GPIO pin $pin to output" else "Set GPIO pin $pin to input"
+    override val summary: String
+        get() = if (output) L("Set GPIO pin %@ to output", pin) else L("Set GPIO pin %@ to input", pin)
 }
 
 data class HeaderReadPin(val pin: String) : AgentCall {
     override val toolName = "gpio"
-    override val summary = "Read the level of GPIO pin $pin"
+    override val summary: String get() = L("Read the level of GPIO pin %@", pin)
 }
 
 data class HeaderWritePin(val pin: String, val level: Boolean) : AgentCall {
     override val toolName = "gpio"
-    override val summary = "Drive GPIO pin $pin ${if (level) "high" else "low"}"
+    override val summary: String get() = L("Drive GPIO pin %@ %@", pin, if (level) "high" else "low")
 }
 
 data class RawRpc(val request: String) : AgentCall {
     override val toolName = "rpc_raw"
-    override val summary = "Send the raw device command ${rawCommandName(request)}"
+    override val summary: String get() = L("Send the raw device command %@", rawCommandName(request))
 }
 
 data class SetEngagementMode(val enabled: Boolean, val profile: EngagementProfile) : AgentCall {
     override val toolName = "set_engagement_mode"
     override val requiresExplicitConsent = enabled
-    override val summary = if (enabled) {
-        val note = if (profile.note.isEmpty()) "" else ": ${profile.note}"
-        "Arm engagement mode (${FullEdition.engagementSummary(profile)})$note"
-    } else {
-        "End engagement mode"
-    }
+    override val summary: String
+        get() = if (enabled) {
+            val note = if (profile.note.isEmpty()) "" else ": ${profile.note}"
+            L("Arm engagement mode (%@)%@", FullEdition.engagementSummary(profile), note)
+        } else {
+            L("End engagement mode")
+        }
 }
 
 data class GenerateEngagementReport(val limit: Int) : AgentCall {
     override val toolName = "generate_engagement_report"
-    override val summary = "Compile the last $limit audit entries into an engagement report"
+    override val summary: String get() = L("Compile the last %lld audit entries into an engagement report", limit)
 }
 
 object FullEdition : AgentEdition {
@@ -100,8 +109,8 @@ object FullEdition : AgentEdition {
         ),
         ToolCatalog.spec(
             "rpc_raw",
-            "Send any command from the device's protobuf surface and get the JSON responses back. Request body is a PB_Main JSON with a content field, e.g. {\"content\":{\"systemPingRequest\":{}}}. Only available after the operator armed engagement mode with raw_rpc; ask them to arm it first. It bypasses the path and file protections of the normal tools.",
-            mapOf("request" to ("string" to "PB_Main JSON with exactly one content entry, at most 16 KB")),
+            "Send any command from the device's protobuf surface and get the JSON responses back. Request body is a PB_Main JSON object, e.g. {\"systemPingRequest\":{}} or {\"content\":{\"systemPingRequest\":{}}}. Only available after the operator armed engagement mode with raw_rpc; ask them to arm it first. It bypasses the path and file protections of the normal tools.",
+            mapOf("request" to ("string" to "PB_Main JSON object with one command entry, at most 16 KB")),
             listOf("request"),
         ),
         ToolCatalog.spec(
@@ -238,27 +247,31 @@ object FullEdition : AgentEdition {
 
     override fun risk(call: AgentCall): RiskAssessment? = when (call) {
         is MarauderCall -> when (call.action) {
-            "commands", "list_ap", "list_stations", "list_ssids" -> RiskAssessment(RiskLevel.Low, listOf("read-only"))
-            "attack" -> RiskAssessment(RiskLevel.High, listOf("transmits a radio signal"))
-            else -> RiskAssessment(RiskLevel.Medium, listOf("starts a bounded Wi-Fi scan or capture"))
+            "commands", "list_ap", "list_stations", "list_ssids" -> RiskAssessment(RiskLevel.Low, listOf(L("read-only")))
+            "attack" -> RiskAssessment(RiskLevel.High, listOf(L("transmits a radio signal")))
+            "sniff" -> RiskAssessment(RiskLevel.Medium, listOf(L("captures nearby Wi-Fi traffic")))
+            else -> RiskAssessment(RiskLevel.Medium, listOf(L("starts a Wi-Fi scan")))
         }
-        is BadUsbExecute -> physical(call.path, "types a keystroke-injection script into the connected machine on its own")
+        is BadUsbExecute -> physical(call.path, L("types a keystroke-injection script into the connected machine on its own"))
         is HeaderConfigure -> RiskAssessment(
             RiskLevel.High,
-            listOf(if (call.output) "drives GPIO pin ${call.pin} from the expansion header" else "reconfigures GPIO pin ${call.pin} on the expansion header"),
+            listOf(
+                if (call.output) L("drives GPIO pin %@ from the expansion header", call.pin)
+                else L("reconfigures GPIO pin %@ on the expansion header", call.pin),
+            ),
         )
-        is HeaderReadPin -> RiskAssessment(RiskLevel.Low, listOf("reads GPIO pin ${call.pin}, changes nothing"))
-        is HeaderWritePin -> RiskAssessment(RiskLevel.High, listOf("puts ${if (call.level) "3.3 V" else "0 V"} on GPIO pin ${call.pin}"))
-        is RawRpc -> RiskAssessment(RiskLevel.High, listOf("sends a raw device command that bypasses the normal tool checks"))
+        is HeaderReadPin -> RiskAssessment(RiskLevel.Low, listOf(L("reads GPIO pin %@, changes nothing", call.pin)))
+        is HeaderWritePin -> RiskAssessment(RiskLevel.High, listOf(L("puts %@ on GPIO pin %@", if (call.level) "3.3 V" else "0 V", call.pin)))
+        is RawRpc -> RiskAssessment(RiskLevel.High, listOf(L("sends a raw device command that bypasses the normal tool checks")))
         is SetEngagementMode -> if (!call.enabled) {
-            RiskAssessment(RiskLevel.Low, listOf("ends engagement mode; the agent asks again"))
+            RiskAssessment(RiskLevel.Low, listOf(L("ends engagement mode; the agent asks again")))
         } else {
-            val reasons = mutableListOf("the agent runs actions without asking for the rest of the session")
-            if (call.profile.rawRpc) reasons.add("raw device commands can reach anything the firmware exposes")
-            if (call.profile.autoBadKb) reasons.add("Bad KB scripts start without anyone pressing Run")
+            val reasons = mutableListOf(L("the agent runs actions without asking for the rest of the session"))
+            if (call.profile.rawRpc) reasons.add(L("raw device commands can reach anything the firmware exposes"))
+            if (call.profile.autoBadKb) reasons.add(L("Bad KB scripts start without anyone pressing Run"))
             RiskAssessment(RiskLevel.High, reasons)
         }
-        is GenerateEngagementReport -> RiskAssessment(RiskLevel.Low, listOf("reads the audit log"))
+        is GenerateEngagementReport -> RiskAssessment(RiskLevel.Low, listOf(L("reads the audit log")))
         else -> null
     }
 
@@ -335,7 +348,8 @@ object FullEdition : AgentEdition {
     override fun systemPrompt(nonce: String, inventory: String, engagement: EngagementState): String {
         val inventorySection = if (inventory.isEmpty()) "" else "\n\nWhat is currently on the connected Flipper:\n$inventory"
         val engagementSection = if (engagement.active) {
-            val note = if (engagement.profile.note.isEmpty()) "" else " Scope note from the operator: \"${engagement.profile.note}\"."
+            val trimmedNote = engagement.profile.note.trim()
+            val note = if (trimmedNote.isEmpty()) "" else "\nScope note from the operator:\n" + Untrusted.wrap(trimmedNote, "engagement note", nonce)
             val scripts = if (engagement.profile.autoBadKb) {
                 "You can start Bad KB scripts yourself with badusb_execute."
             } else {
@@ -374,9 +388,9 @@ object FullEdition : AgentEdition {
     }
 
     private fun physical(path: String, why: String): RiskAssessment {
-        val normalized = normalizedOrNull(path) ?: return RiskAssessment(RiskLevel.Blocked, listOf("invalid path"))
+        val normalized = normalizedOrNull(path) ?: return RiskAssessment(RiskLevel.Blocked, listOf(L("invalid path")))
         if (hero.flipper.kit.FlipperGuards.blockedRoot(normalized)) {
-            return RiskAssessment(RiskLevel.Blocked, listOf("protected path (internal storage)"))
+            return RiskAssessment(RiskLevel.Blocked, listOf(L("protected path (internal storage)")))
         }
         return RiskAssessment(RiskLevel.High, listOf(why))
     }
@@ -388,8 +402,10 @@ fun rawCommandName(request: String): String {
     } catch (_: Exception) {
         return "request"
     }
-    val content = root.optJSONObject("content") ?: return "request"
-    return content.keys().asSequence().sorted().firstOrNull() ?: "request"
+    val ignored = setOf("command_id", "commandId", "command_status", "commandStatus", "has_next", "hasNext", "content")
+    val wrapped = root.optJSONObject("content")
+    val target = if (wrapped != null) wrapped else root
+    return target.keys().asSequence().filter { it !in ignored }.sorted().firstOrNull() ?: "request"
 }
 
 object EngagementReport {

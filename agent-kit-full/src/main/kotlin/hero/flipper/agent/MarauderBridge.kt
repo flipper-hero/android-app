@@ -5,12 +5,13 @@ import com.flipperdevices.protobuf.app.AppState
 import com.flipperdevices.protobuf.app.DataExchangeRequest
 import hero.flipper.kit.FlipperRpcClient
 import java.io.ByteArrayOutputStream
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collect
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.withContext
@@ -21,17 +22,27 @@ import kotlin.time.Duration.Companion.seconds
 /** RPC bridge for the allowlisted Marauder FAP. This class is absent from Play builds. */
 class MarauderBridge(private val rpc: FlipperRpcClient) {
     suspend fun run(action: String, mode: String, seconds: Int, index: Int?): String {
-        if (!active.tryLock()) throw IllegalStateException("Another Marauder operation is running")
+        if (!active.tryLock()) throw IllegalStateException(L("Another Marauder operation is running"))
         try {
-            rpc.startApp("/ext/apps/GPIO/marauder_bridge.fap", "RPC")
-            try {
-                val started = withTimeoutOrNull(4_000) {
-                    rpc.unsolicitedMessages.first { it.app_state_response?.state == AppState.APP_STARTED }
+            return coroutineScope {
+                val appStarted = CompletableDeferred<Unit>()
+                val watcher = launch(start = CoroutineStart.UNDISPATCHED) {
+                    rpc.unsolicitedMessages.collect { message ->
+                        if (message.app_state_response?.state == AppState.APP_STARTED) {
+                            appStarted.complete(Unit)
+                        }
+                    }
                 }
-                if (started == null) throw IllegalStateException("Marauder bridge did not start")
-                return operation(action, mode, seconds, index)
-            } finally {
-                withContext(NonCancellable) { runCatching { rpc.exitApp() } }
+                rpc.startApp("/ext/apps/GPIO/marauder_bridge.fap", "RPC")
+                try {
+                    val started = withTimeoutOrNull(4_000) { appStarted.await(); true }
+                    watcher.cancel()
+                    if (started == null) throw IllegalStateException("Marauder bridge did not start")
+                    operation(action, mode, seconds, index)
+                } finally {
+                    watcher.cancel()
+                    withContext(NonCancellable) { runCatching { rpc.exitApp() } }
+                }
             }
         } finally {
             active.unlock()
@@ -63,7 +74,7 @@ class MarauderBridge(private val rpc: FlipperRpcClient) {
                 require(index != null && index in 0..99)
                 val selected = collect("select ${if (mode == "deauth") "-a" else "-s"} $index", 2)
                 if (selected.isEmpty() || selected.contains("invalid", ignoreCase = true)) {
-                    throw IllegalStateException("Marauder did not accept the selected target")
+                    throw IllegalStateException(L("Marauder did not accept the selected target"))
                 }
             } else require(index == null)
             val command = when (mode) {
@@ -83,7 +94,7 @@ class MarauderBridge(private val rpc: FlipperRpcClient) {
 
     private suspend fun collect(command: String, seconds: Int, stop: Boolean = false): String = coroutineScope {
         val output = ByteArrayOutputStream()
-        val reader = launch {
+        val reader = launch(start = CoroutineStart.UNDISPATCHED) {
             rpc.unsolicitedMessages.collect { message ->
                 val bytes = message.app_data_exchange_request?.data_?.toByteArray() ?: return@collect
                 if (output.size() + bytes.size > 24 * 1024) throw IllegalStateException("Marauder output exceeds 24 KB")

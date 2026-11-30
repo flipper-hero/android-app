@@ -10,13 +10,6 @@ import com.flipperdevices.protobuf.app.AppLoadFileRequest
 import com.flipperdevices.protobuf.app.GetErrorRequest
 import com.flipperdevices.protobuf.app.GetErrorResponse
 import com.flipperdevices.protobuf.app.StartRequest
-import com.flipperdevices.protobuf.gpio.GpioInputPull
-import com.flipperdevices.protobuf.gpio.GpioPin
-import com.flipperdevices.protobuf.gpio.GpioPinMode
-import com.flipperdevices.protobuf.gpio.ReadPin
-import com.flipperdevices.protobuf.gpio.SetInputPull
-import com.flipperdevices.protobuf.gpio.SetPinMode
-import com.flipperdevices.protobuf.gpio.WritePin
 import com.flipperdevices.protobuf.screen.InputKey
 import com.flipperdevices.protobuf.screen.InputType
 import com.flipperdevices.protobuf.screen.ScreenFrame
@@ -41,15 +34,26 @@ import com.flipperdevices.protobuf.system.RebootRequest
 import com.flipperdevices.protobuf.system.UpdateRequest
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.channels.BufferOverflow
 import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.SharedFlow
+import kotlinx.coroutines.flow.asSharedFlow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.mapNotNull
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import okio.ByteString
 import okio.ByteString.Companion.toByteString
@@ -77,11 +81,15 @@ class FlipperRpcClient(
     private var reader: Job? = null
     private var nextId = 1
     private val pending = HashMap<Int, Pending>()
-    private val unsolicited = Channel<Main>(Channel.BUFFERED)
-    val unsolicitedMessages = unsolicited.receiveAsFlow()
+    private val _unsolicitedMessages = MutableSharedFlow<Main>(
+        extraBufferCapacity = 64,
+        onBufferOverflow = BufferOverflow.DROP_OLDEST,
+    )
+    val unsolicitedMessages: SharedFlow<Main> = _unsolicitedMessages.asSharedFlow()
     private val closedChannel = Channel<Unit>(Channel.CONFLATED)
     val closed = closedChannel.receiveAsFlow()
     private var screenStreamUsers = 0
+    private var screenStreamStartup: CompletableDeferred<Unit>? = null
 
     fun start() {
         if (reader != null) return
@@ -194,7 +202,7 @@ class FlipperRpcClient(
 
     private suspend fun dispatch(message: Main) {
         val entry = state.withLock { pending[message.command_id] } ?: run {
-            unsolicited.trySend(message)
+            _unsolicitedMessages.tryEmit(message)
             return
         }
         if (message.command_status != CommandStatus.OK) {
@@ -215,24 +223,59 @@ class FlipperRpcClient(
     }
 
     private suspend fun failAll(error: Throwable) {
-        val ids = state.withLock { pending.keys.toList() }
+        val ids = state.withLock {
+            if (error is FlipperError.NotConnected) {
+                screenStreamUsers = 0
+                screenStreamStartup?.completeExceptionally(error)
+                screenStreamStartup = null
+            }
+            pending.keys.toList()
+        }
         ids.forEach { finish(it, Result.failure(error)) }
     }
 
+    fun screenFrames(): Flow<FlipperScreenFrame> =
+        unsolicitedMessages.mapNotNull { it.gui_screen_frame?.let(::frameFrom) }
+
     suspend fun acquireScreenStream() {
-        state.withLock { screenStreamUsers += 1 }
-        val first = state.withLock { screenStreamUsers == 1 }
-        if (!first) return
-        try {
-            call(Main(gui_start_screen_stream_request = StartScreenStreamRequest()))
-        } catch (error: FlipperError.Rpc) {
-            val status = error.status
-            if (!status.contains("VirtualDisplayAlreadyStarted") && !status.contains("virtualDisplayAlreadyStarted")) {
-                state.withLock { screenStreamUsers -= 1 }
+        val (startup, isLeader) = state.withLock {
+            screenStreamUsers += 1
+            if (screenStreamUsers == 1) {
+                val created = CompletableDeferred<Unit>()
+                screenStreamStartup = created
+                created to true
+            } else {
+                screenStreamStartup to false
+            }
+        }
+        if (!isLeader) {
+            try {
+                startup?.await()
+            } catch (error: Exception) {
+                state.withLock { screenStreamUsers = maxOf(0, screenStreamUsers - 1) }
                 throw error
             }
+            return
+        }
+        try {
+            try {
+                call(Main(gui_start_screen_stream_request = StartScreenStreamRequest()))
+            } catch (error: FlipperError.Rpc) {
+                val status = error.status
+                if (!status.contains("VirtualDisplayAlreadyStarted") && !status.contains("virtualDisplayAlreadyStarted")) {
+                    throw error
+                }
+            }
+            state.withLock {
+                if (screenStreamStartup === startup) screenStreamStartup = null
+            }
+            startup?.complete(Unit)
         } catch (error: Exception) {
-            state.withLock { screenStreamUsers -= 1 }
+            state.withLock {
+                if (screenStreamStartup === startup) screenStreamStartup = null
+                screenStreamUsers = maxOf(0, screenStreamUsers - 1)
+            }
+            startup?.completeExceptionally(error)
             throw error
         }
     }
@@ -241,12 +284,15 @@ class FlipperRpcClient(
         val last = state.withLock {
             if (screenStreamUsers <= 0) return
             screenStreamUsers -= 1
+            if (screenStreamUsers == 0) screenStreamStartup = null
             screenStreamUsers == 0
         }
         if (last) {
-            try {
-                call(Main(gui_stop_screen_stream_request = StopScreenStreamRequest()))
-            } catch (_: Exception) {
+            withContext(NonCancellable) {
+                try {
+                    call(Main(gui_stop_screen_stream_request = StopScreenStreamRequest()))
+                } catch (_: Exception) {
+                }
             }
         }
     }
@@ -385,7 +431,9 @@ class FlipperRpcClient(
         try {
             call(Main(app_load_file_request = AppLoadFileRequest(path = normalized)), timeout = 30.seconds)
         } catch (error: Exception) {
-            try { exitApp() } catch (_: Exception) {}
+            withContext(NonCancellable) {
+                try { exitApp() } catch (_: Exception) {}
+            }
             throw error
         }
     }
@@ -405,7 +453,9 @@ class FlipperRpcClient(
             delay(hold)
             call(Main(app_button_release_request = AppButtonReleaseRequest()), timeout = 20.seconds)
         } catch (error: Exception) {
-            try { exitApp() } catch (_: Exception) {}
+            withContext(NonCancellable) {
+                try { exitApp() } catch (_: Exception) {}
+            }
             throw error
         }
         exitApp()
@@ -413,6 +463,9 @@ class FlipperRpcClient(
 
     suspend fun loadBadKeyboardScript(path: String) {
         val normalized = FlipperPath.normalize(path)
+        if (!normalized.lowercase().endsWith(".txt")) {
+            throw FlipperError.InvalidPath("BadKB expects a .txt script")
+        }
         stat(normalized)
         call(Main(app_start_request = StartRequest(name = FlipperApp.BadKeyboard.title, args = normalized)), timeout = 30.seconds)
     }
@@ -451,22 +504,19 @@ class FlipperRpcClient(
 
     suspend fun rebootIntoUpdater() = reboot(RebootRequest.RebootMode.UPDATE)
 
-    suspend fun captureScreen(timeout: Duration = 5.seconds): FlipperScreenFrame {
+    suspend fun captureScreen(timeout: Duration = 5.seconds): FlipperScreenFrame = coroutineScope {
         val frames = Channel<FlipperScreenFrame>(Channel.CONFLATED)
-        val job = scope.launch {
-            unsolicitedMessages.collect { message ->
-                message.gui_screen_frame?.let { raw ->
-                    frameFrom(raw)?.let { frames.trySend(it) }
-                }
-            }
+        val collector = launch(start = CoroutineStart.UNDISPATCHED) {
+            screenFrames().collect { frames.trySend(it) }
         }
+        acquireScreenStream()
         try {
-            acquireScreenStream()
-            val frame = withTimeoutOrNull(timeout) { frames.receive() } ?: throw FlipperError.Timeout()
-            return frame
+            withTimeoutOrNull(timeout) { frames.receive() } ?: throw FlipperError.Timeout()
         } finally {
-            job.cancel()
-            releaseScreenStream()
+            collector.cancel()
+            withContext(NonCancellable) {
+                releaseScreenStream()
+            }
         }
     }
 
@@ -476,31 +526,6 @@ class FlipperRpcClient(
             Main(gui_send_input_event_request = SendInputEventRequest(key = key.toProto(), type = event))
         }
         callPipelined(events)
-    }
-
-    suspend fun headerSetMode(pin: FlipperGpioPin, output: Boolean, pullUp: Boolean? = null) {
-        val proto = pin.toProto()
-        if (output) {
-            call(Main(gpio_set_pin_mode = SetPinMode(pin = proto, mode = GpioPinMode.OUTPUT)))
-        } else {
-            call(Main(gpio_set_pin_mode = SetPinMode(pin = proto, mode = GpioPinMode.INPUT)))
-            val pull = when (pullUp) {
-                true -> GpioInputPull.UP
-                false -> GpioInputPull.DOWN
-                null -> GpioInputPull.NO
-            }
-            call(Main(gpio_set_input_pull = SetInputPull(pin = proto, pull_mode = pull)))
-        }
-    }
-
-    suspend fun headerRead(pin: FlipperGpioPin): Boolean {
-        val parts = call(Main(gpio_read_pin = ReadPin(pin = pin.toProto())))
-        val response = parts.firstOrNull()?.gpio_read_pin_response ?: throw FlipperError.UnexpectedResponse()
-        return response.value_ != 0
-    }
-
-    suspend fun headerWrite(pin: FlipperGpioPin, level: Boolean) {
-        call(Main(gpio_write_pin = WritePin(pin = pin.toProto(), value_ = if (level) 1 else 0)))
     }
 
     suspend fun customDeviceName(): String? {
@@ -539,16 +564,5 @@ class FlipperRpcClient(
         FlipperKey.Right -> InputKey.RIGHT
         FlipperKey.Ok -> InputKey.OK
         FlipperKey.Back -> InputKey.BACK
-    }
-
-    private fun FlipperGpioPin.toProto(): GpioPin = when (this) {
-        FlipperGpioPin.Pc0 -> GpioPin.PC0
-        FlipperGpioPin.Pc1 -> GpioPin.PC1
-        FlipperGpioPin.Pc3 -> GpioPin.PC3
-        FlipperGpioPin.Pb2 -> GpioPin.PB2
-        FlipperGpioPin.Pb3 -> GpioPin.PB3
-        FlipperGpioPin.Pa4 -> GpioPin.PA4
-        FlipperGpioPin.Pa6 -> GpioPin.PA6
-        FlipperGpioPin.Pa7 -> GpioPin.PA7
     }
 }
