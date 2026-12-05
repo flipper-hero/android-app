@@ -264,3 +264,15 @@ class FakeAppControls : AppControls {
         return "Cancelled the update."
     }
 }
+
+class FakePm5 : Pm5Controlling {
+    val calls = ArrayList<String>()
+
+    override suspend fun run(operation: Pm5Operation): String {
+        calls.add(operation.auditName)
+        return when (operation) {
+            Pm5Operation.Hf14aRead -> "UID: 04 11 22 33 44 55 66\nATQA: 00 44\nSAK: 08\nflipper_nfc:\nFiletype: Flipper NFC device\nVersion: 4\n"
+            else -> "pm5 ok (${operation.auditName})"
+        }
+    }
+}

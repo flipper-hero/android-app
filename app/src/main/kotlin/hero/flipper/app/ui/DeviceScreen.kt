@@ -51,6 +51,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import hero.flipper.app.BuildConfig
+import hero.flipper.app.EditionDeviceSection
 import hero.flipper.app.HeroModel
 import hero.flipper.app.HeroShortcut
 import hero.flipper.app.R
@@ -77,6 +78,7 @@ fun DeviceScreen(model: HeroModel) {
                 } else {
                     DisconnectedContent(model)
                 }
+                EditionDeviceSection(model)
                 Spacer(Modifier.height(8.dp))
             }
         }
@@ -382,7 +384,7 @@ private fun Meter(title: String, fraction: Float?, caption: String, modifier: Mo
 }
 
 @Composable
-private fun ActionTile(
+internal fun ActionTile(
     title: String,
     icon: ImageVector,
     tint: Color,

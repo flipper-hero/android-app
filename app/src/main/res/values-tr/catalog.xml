@@ -21,6 +21,7 @@
     <string name="fh_add_an_api_key_in_settings_first_6aba" formatted="false">"Önce Ayarlar’a bir API anahtarı ekleyin."</string>
     <string name="fh_add_your_api_key_in_settings_c5e5" formatted="false">"API anahtarını Ayarlar’a ekle"</string>
     <string name="fh_agent_5ce2" formatted="false">"Ajan"</string>
+    <string name="fh_alert_b969" formatted="false">"Uyarı"</string>
     <string name="fh_allow_permission_change_a738" formatted="false">"İzin değişikliğine izin verilsin mi?"</string>
     <string name="fh_another_connection_attempt_is_running_ab8a" formatted="false">"Başka bir bağlantı denemesi sürüyor"</string>
     <string name="fh_another_request_is_already_in_progress_7b17" formatted="false">"Başka bir istek zaten devam ediyor."</string>
@@ -38,6 +39,7 @@
     <string name="fh_battery_4a9b" formatted="false">"Pil"</string>
     <string name="fh_battery_is_at_lld_charge_to_at_least_lld_or_plug_f37e">"Pil %%%1$s. Önce en az %%%2$s şarj et ya da şarja tak."</string>
     <string name="fh_binary_file_lld_bytes_fd27">"İkili dosya, %1$s bayt."</string>
+    <string name="fh_bluetooth_c3b4" formatted="false">"Bluetooth"</string>
     <string name="fh_bluetooth_is_not_available_d62f">"Bluetooth kullanılamıyor (%1$s)"</string>
     <string name="fh_bluetooth_is_not_supported_20e4" formatted="false">"Bluetooth desteklenmiyor"</string>
     <string name="fh_bluetooth_is_off_28f3" formatted="false">"Bluetooth kapalı"</string>
@@ -58,6 +60,7 @@
     <string name="fh_choose_model_8609" formatted="false">"Model seç"</string>
     <string name="fh_close_the_app_running_on_the_flipper_c51f" formatted="false">"Flipper’da çalışan uygulamayı kapat"</string>
     <string name="fh_commit_1a18" formatted="false">"Commit"</string>
+    <string name="fh_connect_b654" formatted="false">"Bağlan"</string>
     <string name="fh_connect_to_a_flipper_first_device_tab_a102" formatted="false">"Önce bir Flipper bağla (Aygıt sekmesi)"</string>
     <string name="fh_connect_to_a_flipper_in_the_device_tab_01e7" formatted="false">"Aygıt sekmesinden bir Flipper bağla."</string>
     <string name="fh_connect_to_the_last_flipper_on_launch_df31" formatted="false">"Açılışta son Flipper’a bağlan"</string>
@@ -287,6 +290,7 @@
     <string name="fh_whatever_runs_on_the_flipper_stops_the_app_recon_0331" formatted="false">"Flipper’da çalışan her şey durur. Uygulama kendiliğinden yeniden bağlanır."</string>
     <string name="fh_which_nfc_cards_have_i_saved_2a0f" formatted="false">"Hangi NFC kartlarını kaydettim?"</string>
     <string name="fh_which_firmware_is_my_flipper_running_0e7c" formatted="false">"Flipper’ımda hangi aygıt yazılımı var?"</string>
+    <string name="fh_wi_fi_780f" formatted="false">"Wi-Fi"</string>
     <string name="fh_write_lld_bytes_to_fe79">"%2$s konumuna %1$s bayt yaz"</string>
     <string name="fh_yolo_26a5" formatted="false">"YOLO"</string>
     <string name="fh_yolo_mode_3643" formatted="false">"YOLO modu"</string>

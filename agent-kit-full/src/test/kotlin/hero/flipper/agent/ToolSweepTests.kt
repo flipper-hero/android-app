@@ -71,7 +71,7 @@ class ToolSweepTests {
             appControls = controls,
             firmwareChecker = FirmwareUpdateChecker(http),
             settings = { ApprovalSettings(engagement = engagement.state) },
-            edition = FullEdition,
+            edition = FullEdition.withPm5(FakePm5()),
         )
     }
 
@@ -176,6 +176,7 @@ class ToolSweepTests {
     companion object {
         val samples = listOf(
             "marauder" to """{"action":"list_ap"}""",
+            "proxmark5" to """{"action":"info"}""",
             "get_device_info" to "{}",
             "get_power_info" to "{}",
             "get_storage_info" to "{}",

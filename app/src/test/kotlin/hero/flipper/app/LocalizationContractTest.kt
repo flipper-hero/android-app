@@ -17,7 +17,7 @@ class LocalizationContractTest {
         val parser = DocumentBuilderFactory.newInstance().newDocumentBuilder()
         val iosOnlyPattern = Regex("""\b(?:iOS|iPhone|Keychain|Siri|App Store|Live Activity)\b""")
         val forbiddenPlayPattern = Regex(
-            """badusb_execute|rpc_raw|set_engagement_mode|generate_engagement_report|marauder|Hold to arm|Engagement mode|\bDisarm\b|\bENGAGED\b""",
+            """badusb_execute|rpc_raw|set_engagement_mode|generate_engagement_report|marauder|proxmark5|Proxmark 5|Flipper Bridge|Hold to arm|Engagement mode|\bDisarm\b|\bENGAGED\b""",
         )
         val legacyHashName = Regex("""^k[0-9a-f]{12}$""")
 

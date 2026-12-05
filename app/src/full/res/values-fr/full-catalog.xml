@@ -7,6 +7,9 @@
     <string name="fh_bad_kb_scripts_start_without_anyone_pressing_run_3969" formatted="false">"les scripts Bad KB démarrent sans que personne n'appuie sur Run"</string>
     <string name="fh_capabilities_ca09" formatted="false">"Capacités"</string>
     <string name="fh_compile_the_last_lld_audit_entries_into_an_engag_0611">"Compiler les %1$s dernières entrées d'audit en un rapport d'engagement"</string>
+    <string name="fh_connect_to_a_flipper_or_proxmark_5_first_device_f50e" formatted="false">"Connectez d’abord un Flipper ou un Proxmark 5 (onglet Appareil)"</string>
+    <string name="fh_connect_via_flipper_bridge_e999" formatted="false">"Connecter via le pont Flipper"</string>
+    <string name="fh_could_not_read_pm5_status_0a11">"Impossible de lire l’état du PM5 : %1$s"</string>
     <string name="fh_disarm_f26d" formatted="false">"Désarmer"</string>
     <string name="fh_disarm_engagement_mode_4db4" formatted="false">"Désarmer le mode engagement"</string>
     <string name="fh_drive_gpio_pin_5a0f">"Mettre la broche GPIO %1$s sur %2$s"</string>
@@ -17,15 +20,21 @@
     <string name="fh_engagement_mode_f68d" formatted="false">"Mode engagement"</string>
     <string name="fh_engagement_mode_is_off_9cf5" formatted="false">"Le mode engagement est désactivé."</string>
     <string name="fh_export_report_0ddb" formatted="false">"Exporter le rapport"</string>
+    <string name="fh_flipper_bridge_4043" formatted="false">"Pont Flipper"</string>
     <string name="fh_for_authorized_engagements_pre_approves_actions_10b7" formatted="false">"Pour des engagements autorisés : pré-approuve les actions de cette session afin que l'agent travaille sans confirmation à chaque étape. Les chemins bloqués restent bloqués, tout est journalisé, et le mode se désarme à la déconnexion ou au redémarrage de l'app. L'agent peut le demander dans le chat, mais vous seul le confirmez."</string>
     <string name="fh_hold_to_arm_427e" formatted="false">"Maintenir pour armer"</string>
     <string name="fh_invalid_marauder_parameters_4499" formatted="false">"Paramètres Marauder non valides"</string>
     <string name="fh_marauder_did_not_accept_the_selected_target_fd09" formatted="false">"Marauder n’a pas accepté la cible sélectionnée"</string>
+    <string name="fh_pm5_wi_fi_host_port_fb43" formatted="false">"Hôte Wi-Fi PM5[:port]"</string>
+    <string name="fh_proxmark_5_c0aa" formatted="false">"Proxmark 5"</string>
+    <string name="fh_proxmark_5_connection_was_lost_0d77" formatted="false">"La connexion au Proxmark 5 a été perdue"</string>
     <string name="fh_raw_commands_can_reach_anything_the_firmware_exp_0ead" formatted="false">"Les commandes brutes atteignent tout ce que le firmware expose, y compris les chemins que les outils normaux protègent. Un script Bad KB démarré tape sur la machine à laquelle le Flipper est branché."</string>
     <string name="fh_raw_device_commands_rpc_raw_3fef" formatted="false">"Commandes brutes (rpc_raw)"</string>
     <string name="fh_read_the_level_of_gpio_pin_1455">"Lire le niveau de la broche GPIO %1$s"</string>
     <string name="fh_run_marauder_operation_1e9a">"Exécuter l’opération Marauder %1$s"</string>
+    <string name="fh_run_proxmark_5_operation_90f2">"Exécuter l’opération Proxmark 5 %1$s"</string>
     <string name="fh_run_actions_without_prompts_f82f" formatted="false">"Exécuter les actions sans confirmation"</string>
+    <string name="fh_scan_proxmark_5_bluetooth_98d6" formatted="false">"Rechercher Proxmark 5 (Bluetooth)"</string>
     <string name="fh_scope_4651" formatted="false">"Périmètre"</string>
     <string name="fh_scope_note_e_g_client_name_or_location_68b9" formatted="false">"Note de périmètre, ex. client ou lieu"</string>
     <string name="fh_send_the_raw_device_command_fa8f">"Envoyer la commande brute %1$s"</string>
@@ -34,17 +43,25 @@
     <string name="fh_shown_on_the_banner_and_given_to_the_agent_so_it_213e" formatted="false">"Affichée sur la bannière et donnée à l'agent pour qu'il sache ce qui est en périmètre."</string>
     <string name="fh_start_bad_kb_scripts_badusb_execute_d60c" formatted="false">"Démarrer les scripts Bad KB (badusb_execute)"</string>
     <string name="fh_start_the_bad_kb_script_on_the_flipper_now_6823">"Démarrer le script Bad KB %1$s sur le Flipper maintenant"</string>
+    <string name="fh_stop_pm5_scan_b6b4" formatted="false">"Arrêter la recherche PM5"</string>
     <string name="fh_the_agent_runs_actions_without_asking_scope_c12b">"L'agent exécute des actions sans demander. Périmètre : %1$s"</string>
     <string name="fh_the_agent_runs_actions_without_asking_stay_in_sc_e413" formatted="false">"L'agent exécute des actions sans demander. Reste dans le périmètre."</string>
     <string name="fh_captures_nearby_wi_fi_traffic_61ae" formatted="false">"capture le trafic Wi-Fi à proximité"</string>
+    <string name="fh_changes_proxmark_5_power_settings_2da7" formatted="false">"modifie les réglages d’alimentation du Proxmark 5"</string>
+    <string name="fh_connects_the_proxmark_5_to_wi_fi_and_opens_a_tcp_88df" formatted="false">"connecte le Proxmark 5 au Wi-Fi et ouvre un port de contrôle TCP"</string>
     <string name="fh_drives_gpio_pin_from_the_expansion_header_9f9d">"pilote la broche GPIO %1$s du connecteur d'extension"</string>
     <string name="fh_ends_engagement_mode_the_agent_asks_again_ecef" formatted="false">"termine le mode engagement ; l'agent redemande"</string>
+    <string name="fh_energizes_the_proxmark_5_13_56_mhz_field_to_read_e794" formatted="false">"alimente le champ 13,56 MHz du Proxmark 5 pour lire un tag ISO 14443-A"</string>
+    <string name="fh_energizes_the_proxmark_5_lf_and_hf_antennas_to_m_2087" formatted="false">"alimente les antennes LF et HF du Proxmark 5 pour mesurer l’accord"</string>
     <string name="fh_engaged_325e" formatted="false">"engagement"</string>
+    <string name="fh_flashes_the_proxmark_5_led_or_plays_a_chime_dd12" formatted="false">"fait clignoter la LED du Proxmark 5 ou joue un signal sonore"</string>
     <string name="fh_puts_on_gpio_pin_7aaa">"applique %1$s sur la broche GPIO %2$s"</string>
     <string name="fh_raw_device_commands_can_reach_anything_the_firmw_b1c7" formatted="false">"les commandes brutes peuvent atteindre tout ce que le firmware expose"</string>
     <string name="fh_reads_gpio_pin_changes_nothing_13b4">"lit la broche GPIO %1$s, ne change rien"</string>
     <string name="fh_reconfigures_gpio_pin_on_the_expansion_header_7176">"reconfigure la broche GPIO %1$s du connecteur d'extension"</string>
+    <string name="fh_renames_the_proxmark_5_bluetooth_module_and_rebo_0489" formatted="false">"renomme le module Bluetooth du Proxmark 5 et le redémarre"</string>
     <string name="fh_sends_a_raw_device_command_that_bypasses_the_nor_924c" formatted="false">"envoie une commande brute qui contourne les vérifications normales des outils"</string>
     <string name="fh_starts_a_wi_fi_scan_e611" formatted="false">"lance une analyse Wi-Fi"</string>
+    <string name="fh_stops_proxmark_5_wi_fi_and_returns_to_bluetooth_ae11" formatted="false">"arrête le Wi-Fi du Proxmark 5 et revient au Bluetooth uniquement"</string>
     <string name="fh_types_a_keystroke_injection_script_into_the_conn_516f" formatted="false">"tape tout seul un script d'injection de frappe dans la machine connectée"</string>
 </resources>

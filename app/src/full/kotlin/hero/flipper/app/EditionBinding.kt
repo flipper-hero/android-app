@@ -1,9 +1,11 @@
 package hero.flipper.app
 
+import android.annotation.SuppressLint
 import android.content.Context
 import android.content.Intent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -11,12 +13,19 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Notifications
+import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
@@ -29,6 +38,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontFamily
@@ -46,12 +56,173 @@ import hero.flipper.agent.GpioBridge
 import hero.flipper.agent.MarauderBridge
 import hero.flipper.agent.RawCommands
 import hero.flipper.app.theme.ThemeColors
+import hero.flipper.app.ui.ActionTile
+import hero.flipper.app.ui.HeroAccent
+import hero.flipper.app.ui.HeroCard
+import hero.flipper.app.ui.HeroDanger
+import hero.flipper.app.ui.HeroDivider
+import hero.flipper.app.ui.HeroInk
+import hero.flipper.app.ui.HeroOk
+import hero.flipper.app.ui.HeroSecondaryInk
+import hero.flipper.app.ui.HeroWarning
 import hero.flipper.app.ui.HoldButton
+import hero.flipper.app.ui.SectionLabel
+import hero.flipper.app.ui.t
 import hero.flipper.kit.FlipperRpcClient
 import java.time.Instant
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 
 fun edition(): AgentEdition = FullEdition
+
+internal class FullEditionRuntime(internal val pm5: Pm5Controller) : EditionRuntime {
+    override val hasCompanionDevice: Boolean get() = pm5.connected
+    override fun edition(): AgentEdition = FullEdition.withPm5(pm5)
+    override fun onDeviceDisconnected() = pm5.disconnectIfViaFlipper()
+    override fun shutdown() = pm5.shutdown()
+}
+
+fun createEditionRuntime(
+    context: Context,
+    scope: CoroutineScope,
+    getRequestPermissions: () -> ((Array<String>, () -> Unit) -> Unit)?,
+): EditionRuntime = FullEditionRuntime(Pm5Controller(context, scope, getRequestPermissions))
+
+fun companionConnectNotice(context: Context): String =
+    Catalog.text(context, "Connect to a Flipper or Proxmark 5 first (Device tab)")
+
+@SuppressLint("MissingPermission")
+@Composable
+fun EditionDeviceSection(model: HeroModel) {
+    val runtime = model.editionRuntime as? FullEditionRuntime ?: return
+    val pm5 = runtime.pm5
+    val context = LocalContext.current
+
+    SectionLabel(t(context, "Proxmark 5"))
+    pm5.statusError?.let { err ->
+        HeroCard {
+            Text(t(context, "Could not read PM5 status: %@", err), color = HeroWarning, fontSize = 13.sp)
+        }
+    }
+
+    if (pm5.connected) {
+        HeroCard {
+            Row(
+                Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(pm5.connectionLabel.ifEmpty { "Proxmark 5" }, color = HeroInk, fontSize = 20.sp, fontWeight = FontWeight.Bold)
+                Text(t(context, "Connected"), color = HeroOk, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+            }
+            pm5.info?.let { s ->
+                s.version.os?.takeIf { it.isNotEmpty() }?.let { os ->
+                    Text(os, color = HeroSecondaryInk, fontFamily = FontFamily.Monospace, fontSize = 12.sp)
+                }
+                s.battery?.let { bat ->
+                    HeroDivider()
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                        Text(t(context, "Battery"), color = HeroInk, fontSize = 14.sp)
+                        Text("${bat.socPct}% (${bat.voltageMv} mV)", color = HeroSecondaryInk, fontSize = 14.sp)
+                    }
+                }
+                s.ble?.let { ble ->
+                    HeroDivider()
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                        Text(t(context, "Bluetooth"), color = HeroInk, fontSize = 14.sp)
+                        Text("${ble.state} (${ble.name})", color = HeroSecondaryInk, fontSize = 14.sp)
+                    }
+                }
+                s.wifi?.let { wifi ->
+                    HeroDivider()
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                        Text(t(context, "Wi-Fi"), color = HeroInk, fontSize = 14.sp)
+                        Text(wifi.ip ?: wifi.stateName, color = HeroSecondaryInk, fontSize = 14.sp)
+                    }
+                }
+            }
+            HeroDivider()
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                ActionTile(t(context, "Refresh"), Icons.Default.Refresh, HeroAccent, Modifier.weight(1f)) {
+                    pm5.refreshStatus()
+                }
+                ActionTile(t(context, "Alert"), Icons.Default.Notifications, HeroAccent, Modifier.weight(1f)) {
+                    pm5.alert()
+                }
+                ActionTile(t(context, "Disconnect"), Icons.Default.Close, HeroDanger, Modifier.weight(1f)) {
+                    pm5.disconnect()
+                }
+            }
+        }
+    } else {
+        HeroCard {
+            if (pm5.connecting) {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    CircularProgressIndicator(modifier = Modifier.size(18.dp), color = HeroAccent, strokeWidth = 2.dp)
+                    Text(t(context, "Connecting to %@...", pm5.connectionLabel), color = HeroInk, fontSize = 14.sp)
+                }
+            } else {
+                val activeRpc = model.activeRpc
+                if (model.connected && activeRpc != null) {
+                    Button(
+                        onClick = { pm5.connectViaFlipper(activeRpc, model.deviceTitle.ifEmpty { "Flipper" }) },
+                        shape = RoundedCornerShape(12.dp),
+                        colors = ButtonDefaults.buttonColors(containerColor = HeroAccent, contentColor = Color.Black),
+                        modifier = Modifier.fillMaxWidth(),
+                    ) {
+                        Text(t(context, "Connect via Flipper Bridge"), fontWeight = FontWeight.SemiBold)
+                    }
+                }
+                OutlinedButton(
+                    onClick = { if (pm5.scanning) pm5.stopScan() else pm5.scan() },
+                    shape = RoundedCornerShape(12.dp),
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    Text(
+                        if (pm5.scanning) t(context, "Stop PM5 scan") else t(context, "Scan Proxmark 5 (Bluetooth)"),
+                        color = HeroAccent,
+                        fontWeight = FontWeight.SemiBold,
+                    )
+                }
+                pm5.found.forEach { dev ->
+                    HeroDivider()
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(8.dp))
+                            .clickable { pm5.connectBle(dev) }
+                            .padding(vertical = 8.dp),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Text(dev.name, color = HeroInk, fontSize = 14.sp, fontWeight = FontWeight.Medium)
+                        Text(t(context, "%lld dBm", dev.rssi.toLong()), color = HeroSecondaryInk, fontFamily = FontFamily.Monospace, fontSize = 12.sp)
+                    }
+                }
+                Row(
+                    Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    OutlinedTextField(
+                        value = pm5.hostDraft,
+                        onValueChange = { pm5.hostDraft = it },
+                        label = { Text(t(context, "PM5 Wi-Fi host[:port]")) },
+                        singleLine = true,
+                        modifier = Modifier.weight(1f),
+                    )
+                    Button(
+                        onClick = { pm5.connectTcp() },
+                        enabled = pm5.hostDraft.trim().isNotEmpty(),
+                        colors = ButtonDefaults.buttonColors(containerColor = HeroAccent, contentColor = Color.Black),
+                    ) {
+                        Text(t(context, "Connect"), fontWeight = FontWeight.SemiBold)
+                    }
+                }
+            }
+        }
+    }
+}
 
 /** Full edition sends raw command JSON, Marauder and GPIO calls through the connected RPC client. */
 class RawDevice(

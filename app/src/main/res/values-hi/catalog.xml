@@ -21,6 +21,7 @@
     <string name="fh_add_an_api_key_in_settings_first_6aba" formatted="false">"पहले सेटिंग्स में API कुंजी जोड़ें।"</string>
     <string name="fh_add_your_api_key_in_settings_c5e5" formatted="false">"सेटिंग्स में अपनी API कुंजी जोड़ें"</string>
     <string name="fh_agent_5ce2" formatted="false">"एजेंट"</string>
+    <string name="fh_alert_b969" formatted="false">"अलर्ट"</string>
     <string name="fh_allow_permission_change_a738" formatted="false">"अनुमति में बदलाव की इजाज़त दें?"</string>
     <string name="fh_another_connection_attempt_is_running_ab8a" formatted="false">"कनेक्शन का एक और प्रयास चल रहा है"</string>
     <string name="fh_another_request_is_already_in_progress_7b17" formatted="false">"एक अन्य अनुरोध पहले से प्रगति पर है।"</string>
@@ -38,6 +39,7 @@
     <string name="fh_battery_4a9b" formatted="false">"बैटरी"</string>
     <string name="fh_battery_is_at_lld_charge_to_at_least_lld_or_plug_f37e">"बैटरी %1$s%% है। पहले कम से कम %2$s%% तक चार्ज करें या चार्जर लगाएँ।"</string>
     <string name="fh_binary_file_lld_bytes_fd27">"बाइनरी फ़ाइल, %1$s बाइट।"</string>
+    <string name="fh_bluetooth_c3b4" formatted="false">"Bluetooth"</string>
     <string name="fh_bluetooth_is_not_available_d62f">"ब्लूटूथ उपलब्ध नहीं है (%1$s)"</string>
     <string name="fh_bluetooth_is_not_supported_20e4" formatted="false">"ब्लूटूथ समर्थित नहीं है"</string>
     <string name="fh_bluetooth_is_off_28f3" formatted="false">"ब्लूटूथ बंद है"</string>
@@ -58,6 +60,7 @@
     <string name="fh_choose_model_8609" formatted="false">"मॉडल चुनें"</string>
     <string name="fh_close_the_app_running_on_the_flipper_c51f" formatted="false">"Flipper पर चल रहा ऐप बंद करें"</string>
     <string name="fh_commit_1a18" formatted="false">"कमिट"</string>
+    <string name="fh_connect_b654" formatted="false">"कनेक्ट करें"</string>
     <string name="fh_connect_to_a_flipper_first_device_tab_a102" formatted="false">"पहले एक Flipper कनेक्ट करें (डिवाइस टैब)"</string>
     <string name="fh_connect_to_a_flipper_in_the_device_tab_01e7" formatted="false">"डिवाइस टैब में एक Flipper कनेक्ट करें।"</string>
     <string name="fh_connect_to_the_last_flipper_on_launch_df31" formatted="false">"लॉन्च पर पिछले Flipper से कनेक्ट करें"</string>
@@ -287,6 +290,7 @@
     <string name="fh_whatever_runs_on_the_flipper_stops_the_app_recon_0331" formatted="false">"Flipper पर जो चल रहा है, वह रुक जाएगा। ऐप खुद फिर से कनेक्ट हो जाएगा।"</string>
     <string name="fh_which_nfc_cards_have_i_saved_2a0f" formatted="false">"मैंने कौन-से NFC कार्ड सहेजे हैं?"</string>
     <string name="fh_which_firmware_is_my_flipper_running_0e7c" formatted="false">"मेरे Flipper पर कौन-सा फ़र्मवेयर चल रहा है?"</string>
+    <string name="fh_wi_fi_780f" formatted="false">"Wi-Fi"</string>
     <string name="fh_write_lld_bytes_to_fe79">"%2$s में %1$s बाइट लिखें"</string>
     <string name="fh_yolo_26a5" formatted="false">"YOLO"</string>
     <string name="fh_yolo_mode_3643" formatted="false">"YOLO मोड"</string>

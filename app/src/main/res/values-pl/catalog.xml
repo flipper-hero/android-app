@@ -21,6 +21,7 @@
     <string name="fh_add_an_api_key_in_settings_first_6aba" formatted="false">"Najpierw dodaj klucz API w Ustawieniach."</string>
     <string name="fh_add_your_api_key_in_settings_c5e5" formatted="false">"Dodaj klucz API w Ustawieniach"</string>
     <string name="fh_agent_5ce2" formatted="false">"Agent"</string>
+    <string name="fh_alert_b969" formatted="false">"Alarm"</string>
     <string name="fh_allow_permission_change_a738" formatted="false">"Zezwolić na zmianę uprawnień?"</string>
     <string name="fh_another_connection_attempt_is_running_ab8a" formatted="false">"Trwa już inna próba połączenia"</string>
     <string name="fh_another_request_is_already_in_progress_7b17" formatted="false">"Inne żądanie jest już w toku."</string>
@@ -38,6 +39,7 @@
     <string name="fh_battery_4a9b" formatted="false">"Bateria"</string>
     <string name="fh_battery_is_at_lld_charge_to_at_least_lld_or_plug_f37e">"Bateria ma %1$s%%. Naładuj ją co najmniej do %2$s%% lub najpierw podłącz ładowarkę."</string>
     <string name="fh_binary_file_lld_bytes_fd27">"Plik binarny, %1$s B."</string>
+    <string name="fh_bluetooth_c3b4" formatted="false">"Bluetooth"</string>
     <string name="fh_bluetooth_is_not_available_d62f">"Bluetooth jest niedostępny (%1$s)"</string>
     <string name="fh_bluetooth_is_not_supported_20e4" formatted="false">"Bluetooth nie jest obsługiwany"</string>
     <string name="fh_bluetooth_is_off_28f3" formatted="false">"Bluetooth jest wyłączony"</string>
@@ -58,6 +60,7 @@
     <string name="fh_choose_model_8609" formatted="false">"Wybierz model"</string>
     <string name="fh_close_the_app_running_on_the_flipper_c51f" formatted="false">"Zamknij aplikację działającą na Flipperze"</string>
     <string name="fh_commit_1a18" formatted="false">"Commit"</string>
+    <string name="fh_connect_b654" formatted="false">"Połącz"</string>
     <string name="fh_connect_to_a_flipper_first_device_tab_a102" formatted="false">"Najpierw połącz Flippera (karta Urządzenie)"</string>
     <string name="fh_connect_to_a_flipper_in_the_device_tab_01e7" formatted="false">"Połącz Flippera na karcie Urządzenie."</string>
     <string name="fh_connect_to_the_last_flipper_on_launch_df31" formatted="false">"Łącz z ostatnim Flipperem przy uruchomieniu"</string>
@@ -287,6 +290,7 @@
     <string name="fh_whatever_runs_on_the_flipper_stops_the_app_recon_0331" formatted="false">"Wszystko, co działa na Flipperze, zostanie zatrzymane. Aplikacja połączy się sama."</string>
     <string name="fh_which_nfc_cards_have_i_saved_2a0f" formatted="false">"Jakie karty NFC zapisałem?"</string>
     <string name="fh_which_firmware_is_my_flipper_running_0e7c" formatted="false">"Jaki firmware ma mój Flipper?"</string>
+    <string name="fh_wi_fi_780f" formatted="false">"Wi-Fi"</string>
     <string name="fh_write_lld_bytes_to_fe79">"Zapisz %1$s B w %2$s"</string>
     <string name="fh_yolo_26a5" formatted="false">"YOLO"</string>
     <string name="fh_yolo_mode_3643" formatted="false">"Tryb YOLO"</string>

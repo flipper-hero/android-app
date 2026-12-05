@@ -21,6 +21,7 @@
     <string name="fh_add_an_api_key_in_settings_first_6aba" formatted="false">"Сначала добавьте ключ API в настройках."</string>
     <string name="fh_add_your_api_key_in_settings_c5e5" formatted="false">"Добавьте свой ключ API в настройках"</string>
     <string name="fh_agent_5ce2" formatted="false">"Агент"</string>
+    <string name="fh_alert_b969" formatted="false">"Сигнал"</string>
     <string name="fh_allow_permission_change_a738" formatted="false">"Разрешить изменение прав?"</string>
     <string name="fh_another_connection_attempt_is_running_ab8a" formatted="false">"Уже идёт другая попытка подключения"</string>
     <string name="fh_another_request_is_already_in_progress_7b17" formatted="false">"Другой запрос уже выполняется."</string>
@@ -38,6 +39,7 @@
     <string name="fh_battery_4a9b" formatted="false">"Батарея"</string>
     <string name="fh_battery_is_at_lld_charge_to_at_least_lld_or_plug_f37e">"Заряд %1$s%%. Зарядите хотя бы до %2$s%% или сначала подключите зарядку."</string>
     <string name="fh_binary_file_lld_bytes_fd27">"Двоичный файл, %1$s байт."</string>
+    <string name="fh_bluetooth_c3b4" formatted="false">"Bluetooth"</string>
     <string name="fh_bluetooth_is_not_available_d62f">"Bluetooth недоступен (%1$s)"</string>
     <string name="fh_bluetooth_is_not_supported_20e4" formatted="false">"Bluetooth не поддерживается"</string>
     <string name="fh_bluetooth_is_off_28f3" formatted="false">"Bluetooth выключен"</string>
@@ -58,6 +60,7 @@
     <string name="fh_choose_model_8609" formatted="false">"Выбрать модель"</string>
     <string name="fh_close_the_app_running_on_the_flipper_c51f" formatted="false">"Закрыть приложение, запущенное на Flipper"</string>
     <string name="fh_commit_1a18" formatted="false">"Коммит"</string>
+    <string name="fh_connect_b654" formatted="false">"Подключить"</string>
     <string name="fh_connect_to_a_flipper_first_device_tab_a102" formatted="false">"Сначала подключите Flipper (вкладка «Устройство»)"</string>
     <string name="fh_connect_to_a_flipper_in_the_device_tab_01e7" formatted="false">"Подключите Flipper на вкладке «Устройство»."</string>
     <string name="fh_connect_to_the_last_flipper_on_launch_df31" formatted="false">"Подключаться к последнему Flipper при запуске"</string>
@@ -287,6 +290,7 @@
     <string name="fh_whatever_runs_on_the_flipper_stops_the_app_recon_0331" formatted="false">"Всё, что запущено на Flipper, остановится. Приложение подключится само."</string>
     <string name="fh_which_nfc_cards_have_i_saved_2a0f" formatted="false">"Какие NFC-карты я сохранил?"</string>
     <string name="fh_which_firmware_is_my_flipper_running_0e7c" formatted="false">"Какая прошивка на моём Flipper?"</string>
+    <string name="fh_wi_fi_780f" formatted="false">"Wi-Fi"</string>
     <string name="fh_write_lld_bytes_to_fe79">"Записать %1$s байт в %2$s"</string>
     <string name="fh_yolo_26a5" formatted="false">"YOLO"</string>
     <string name="fh_yolo_mode_3643" formatted="false">"Режим YOLO"</string>

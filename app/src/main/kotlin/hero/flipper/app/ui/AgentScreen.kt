@@ -79,6 +79,7 @@ import hero.flipper.app.R
 import hero.flipper.app.ReportReplySheet
 import hero.flipper.app.ReportedReply
 import hero.flipper.app.Transcript
+import hero.flipper.app.companionConnectNotice
 
 @Composable
 fun AgentScreen(model: HeroModel) {
@@ -86,7 +87,7 @@ fun AgentScreen(model: HeroModel) {
     var reportedReply by remember { mutableStateOf<ReportedReply?>(null) }
     var menuOpen by remember { mutableStateOf(false) }
     val listState = rememberLazyListState()
-    val ready = model.connected && model.keyStored
+    val ready = model.canChat && model.keyStored
     val canSend = ready && !model.busy && (model.draft.isNotBlank() || model.photoAttached)
 
     LaunchedEffect(model.transcript.size, model.busy) {
@@ -143,7 +144,7 @@ fun AgentScreen(model: HeroModel) {
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Text(
-                            text = if (!model.connected) t(context, "Connect to a Flipper first (Device tab)")
+                            text = if (!model.canChat) companionConnectNotice(context)
                             else t(context, "Add your API key in Settings"),
                             color = HeroAccent,
                             fontSize = 12.sp,

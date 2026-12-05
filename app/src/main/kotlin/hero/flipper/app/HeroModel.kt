@@ -59,6 +59,13 @@ import org.json.JSONObject
 
 enum class HeroShortcut { Ask, Battery, Emulate, Send, Stop }
 
+interface EditionRuntime {
+    val hasCompanionDevice: Boolean get() = false
+    fun edition(): hero.flipper.agent.AgentEdition
+    fun onDeviceDisconnected() {}
+    fun shutdown() {}
+}
+
 data class Transcript(
     val kind: String,
     val text: String,
@@ -78,6 +85,7 @@ class HeroModel(private val context: Context) : AppControls {
     private val secrets: ProviderSecrets? = try { ProviderSecrets(context) } catch (_: Exception) { null }
     private val http = UrlHttp()
     private val pipe = ActiveFlipper()
+    internal val editionRuntime: EditionRuntime = createEditionRuntime(context, scope) { requestPermissions }
     private val fileAudit = FileAuditLog(File(context.filesDir, "audit.jsonl"))
     private val profileStore = DeviceProfileStore(File(context.filesDir, "profiles"))
     private val speaker = ReadAloud(context)
@@ -197,7 +205,7 @@ class HeroModel(private val context: Context) : AppControls {
         permissionCheck = { perm, host -> deviceController.permission(perm, host) },
         getRequestPermissions = { requestPermissions },
         getOpenCamera = { openCamera },
-        getConnected = { connected },
+        getConnected = { canChat },
         getKeyStored = { keyStored },
         getProvider = { provider },
         getModelId = { modelId },
@@ -211,7 +219,7 @@ class HeroModel(private val context: Context) : AppControls {
                 deviceController.profile = refreshed
                 onProfileRefreshed(refreshed)
             }
-            AgentSession(llm, executor, edition(), profile = profile, engagement = engagement)
+            AgentSession(llm, executor, editionRuntime.edition(), profile = profile, engagement = engagement)
         },
         createExecutor = { approvedAs -> newExecutor(approvedAs) },
         onProfileRefreshed = { refreshed -> deviceController.profile = refreshed },
@@ -240,12 +248,15 @@ class HeroModel(private val context: Context) : AppControls {
     fun touch() {}
 
     // Device state delegates
+    internal val activeRpc: hero.flipper.kit.FlipperRpcClient? get() = deviceController.rpc
     var connection: String
         get() = deviceController.connection
         set(value) { deviceController.connection = value }
     var connected: Boolean
         get() = deviceController.connected
         set(value) { deviceController.connected = value }
+    val canChat: Boolean
+        get() = connected || editionRuntime.hasCompanionDevice
     var scanning: Boolean
         get() = deviceController.scanning
         set(value) { deviceController.scanning = value }
@@ -394,7 +405,10 @@ class HeroModel(private val context: Context) : AppControls {
     fun scan() = deviceController.scan()
     fun connect(device: FoundFlipper) = deviceController.connect(device)
     fun connectDebugBridge(host: String = "127.0.0.1", port: Int = 23420) = deviceController.connectDebugBridge(host, port)
-    fun disconnect() = deviceController.disconnect()
+    fun disconnect() {
+        editionRuntime.onDeviceDisconnected()
+        deviceController.disconnect()
+    }
     fun refreshStatus() = deviceController.refreshStatus()
     fun rescanDevice() = deviceController.rescanDevice()
     fun applyRename() = deviceController.applyRename()
@@ -615,7 +629,7 @@ class HeroModel(private val context: Context) : AppControls {
         provider = provider,
         apiBaseURL = apiBaseURL,
         engagementActive = engagement.active,
-        engagementSummary = if (engagement.active) edition().engagementSummary(engagement.profile) else "off",
+        engagementSummary = if (engagement.active) editionRuntime.edition().engagementSummary(engagement.profile) else "off",
         usageAnalytics = usageAnalyticsEnabled,
     )
 
@@ -663,6 +677,7 @@ class HeroModel(private val context: Context) : AppControls {
     }
 
     fun shutdown() {
+        editionRuntime.shutdown()
         deviceController.shutdown()
         chatController.shutdown()
         speaker.shutdown()
@@ -670,6 +685,7 @@ class HeroModel(private val context: Context) : AppControls {
     }
 
     private fun handleDropCleanup(firmwareCompleted: Boolean) {
+        editionRuntime.onDeviceDisconnected()
         remoteController.reset()
         filesController.reset()
         chatController.resetOnDisconnect()
@@ -719,7 +735,7 @@ class HeroModel(private val context: Context) : AppControls {
             )
         },
         approvedAs = approvedAs,
-        edition = edition(),
+        edition = editionRuntime.edition(),
     )
 
     private fun refreshForeground() {
