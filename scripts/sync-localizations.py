@@ -43,7 +43,7 @@ placeholder = re.compile(r"%(?:(\d+)\$)?(?:@|llu|lld|lu|ld|u|d|s)")
 ios_only = re.compile(r"\b(?:iOS|iPhone|Keychain|Siri|App Store|Live Activity)\b")
 full_only = re.compile(
     r"engagement|\bengaged\b|\barmed\b|\bdisarm\b|rpc_raw|badusb_execute|auto_badusb|raw_rpc|"
-    r"raw device|raw rpc|raw command|gpio|marauder|proxmark|pm5|flipper bridge|Wi-Fi scan|Wi-Fi traffic|hold to arm|"
+    r"raw device|raw rpc|raw command|gpio|marauder|flipper bridge|Wi-Fi scan|Wi-Fi traffic|hold to arm|"
     r"scope note|export report|\bcapabilities\b|\bscope\b|run actions without prompts|"
     r"Bad KB scripts|Start the Bad KB script|keystroke-injection script into the connected machine",
     re.I,

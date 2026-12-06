@@ -79,7 +79,6 @@ import hero.flipper.app.R
 import hero.flipper.app.ReportReplySheet
 import hero.flipper.app.ReportedReply
 import hero.flipper.app.Transcript
-import hero.flipper.app.companionConnectNotice
 
 @Composable
 fun AgentScreen(model: HeroModel) {
@@ -144,7 +143,7 @@ fun AgentScreen(model: HeroModel) {
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Text(
-                            text = if (!model.canChat) companionConnectNotice(context)
+                            text = if (!model.canChat) t(context, "Connect to a Flipper or Proxmark 5 first (Device tab)")
                             else t(context, "Add your API key in Settings"),
                             color = HeroAccent,
                             fontSize = 12.sp,

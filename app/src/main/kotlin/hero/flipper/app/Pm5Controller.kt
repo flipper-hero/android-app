@@ -13,14 +13,14 @@ import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.core.content.ContextCompat
+import hero.flipper.agent.Pm5AntennaTuning
 import hero.flipper.agent.Pm5Client
 import hero.flipper.agent.Pm5Controlling
 import hero.flipper.agent.Pm5Error
-import hero.flipper.agent.Pm5FlipperTransport
 import hero.flipper.agent.Pm5Info
+import hero.flipper.agent.Pm5Iso14aCard
 import hero.flipper.agent.Pm5Operation
 import hero.flipper.agent.Pm5TcpTransport
-import hero.flipper.kit.FlipperRpcClient
 import hero.flipper.kit.FlipperTransport
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -38,9 +38,13 @@ internal class Pm5Controller(
     var connected by mutableStateOf(false)
     var scanning by mutableStateOf(false)
     var connecting by mutableStateOf(false)
+    var busy by mutableStateOf(false)
     var connectionLabel by mutableStateOf("")
     var statusError by mutableStateOf<String?>(null)
     var info by mutableStateOf<Pm5Info?>(null)
+    var lastTune by mutableStateOf<Pm5AntennaTuning?>(null)
+    var lastCard by mutableStateOf<Pm5Iso14aCard?>(null)
+    var lastCardNote by mutableStateOf<String?>(null)
     var hostDraft by mutableStateOf(prefs.getString(KEY_LAST_HOST, "") ?: "")
     val found = mutableStateListOf<FoundPm5>()
 
@@ -151,19 +155,22 @@ internal class Pm5Controller(
         }
     }
 
-    fun connectViaFlipper(rpc: FlipperRpcClient, flipperName: String) {
+    internal fun connectTransport(
+        label: String,
+        viaFlipper: Boolean = false,
+        open: suspend () -> FlipperTransport,
+    ) {
         if (connecting || connected) return
         stopScan()
         connecting = true
-        val label = "$flipperName (${Catalog.text(context, "Flipper Bridge")})"
         connectionLabel = label
         statusError = null
         scope.launch {
             try {
-                val bridge = Pm5FlipperTransport.connect(rpc, scope)
-                attach(bridge, label, viaFlipper = true)
+                val pipe = open()
+                attach(pipe, label, viaFlipper = viaFlipper)
             } catch (error: Exception) {
-                statusError = error.message ?: "Flipper bridge connect failed"
+                statusError = error.message ?: "Connect failed"
                 disconnectInternal(keepError = true)
             } finally {
                 connecting = false
@@ -205,12 +212,50 @@ internal class Pm5Controller(
 
     fun alert() {
         val active = client ?: return
+        if (busy) return
         scope.launch {
+            busy = true
             statusError = null
             try {
                 active.run(Pm5Operation.Alert)
             } catch (error: Exception) {
                 statusError = error.message ?: "Alert failed"
+            } finally {
+                busy = false
+            }
+        }
+    }
+
+    fun runTune() {
+        val active = client ?: return
+        if (busy) return
+        scope.launch {
+            busy = true
+            statusError = null
+            try {
+                lastTune = active.tune()
+            } catch (error: Exception) {
+                statusError = error.message ?: "Tune failed"
+            } finally {
+                busy = false
+            }
+        }
+    }
+
+    fun readHf14a() {
+        val active = client ?: return
+        if (busy) return
+        scope.launch {
+            busy = true
+            statusError = null
+            try {
+                val card = active.hf14aRead()
+                lastCard = card
+                lastCardNote = if (card == null) Catalog.text(context, "No ISO 14443-A tag found") else null
+            } catch (error: Exception) {
+                statusError = error.message ?: "ISO 14443-A read failed"
+            } finally {
+                busy = false
             }
         }
     }
@@ -226,6 +271,7 @@ internal class Pm5Controller(
         transport = null
         viaFlipper = false
         connected = false
+        busy = false
         if (old != null) {
             scope.launch { runCatching { old.stop() } }
         }
@@ -239,7 +285,11 @@ internal class Pm5Controller(
         viaFlipper = false
         connected = false
         connecting = false
+        busy = false
         info = null
+        lastTune = null
+        lastCard = null
+        lastCardNote = null
         if (!keepError) statusError = null
         runCatching { oldClient?.stop() }
         runCatching { oldTransport?.close() }
@@ -249,10 +299,14 @@ internal class Pm5Controller(
         if (!connected) return
         connected = false
         connecting = false
+        busy = false
         client = null
         transport = null
         viaFlipper = false
         info = null
+        lastTune = null
+        lastCard = null
+        lastCardNote = null
         statusError = Catalog.text(context, "Proxmark 5 connection was lost")
     }
 

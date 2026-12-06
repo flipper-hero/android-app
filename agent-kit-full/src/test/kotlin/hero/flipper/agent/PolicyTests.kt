@@ -127,6 +127,8 @@ class PolicyTests {
     @Test
     fun storeEditionOmitsRedTeamTools() {
         val names = ToolCatalog.specs(StoreEdition).map { it.name }.toSet()
+        assertTrue(names.contains("proxmark5"))
+        assertFalse(names.contains("marauder"))
         assertFalse(names.contains("badusb_execute"))
         assertFalse(names.contains("rpc_raw"))
         assertFalse(names.contains("gpio"))

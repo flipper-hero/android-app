@@ -421,44 +421,45 @@ class Pm5Tests {
 
     @Test
     fun proxmark5ToolValidationRiskTaintAndDenial() = runTest {
-        val edition = FullEdition.withPm5(FakePm5())
-        for (bad in listOf(
-            """{"action":"unknown"}""",
-            """{"action":"rgb","r":256,"g":0,"b":0}""",
-            """{"action":"rgb","r":1,"g":2}""",
-            """{"action":"ble_set_name","name":"0123456789ABCDEF"}""",
-            """{"action":"wifi_start","ssid":""}""",
-            """{"action":"wifi_start","ssid":"ap","port":0}""",
-            """{"action":"autooff_set"}""",
-            """{"action":"powersave_set"}""",
-        )) {
-            assertFailsWith<ToolError.BadArguments> { parseCall("proxmark5", bad, edition) }
+        for (edition in listOf(StoreEdition, FullEdition)) {
+            for (bad in listOf(
+                """{"action":"unknown"}""",
+                """{"action":"rgb","r":256,"g":0,"b":0}""",
+                """{"action":"rgb","r":1,"g":2}""",
+                """{"action":"ble_set_name","name":"0123456789ABCDEF"}""",
+                """{"action":"wifi_start","ssid":""}""",
+                """{"action":"wifi_start","ssid":"ap","port":0}""",
+                """{"action":"autooff_set"}""",
+                """{"action":"powersave_set"}""",
+            )) {
+                assertFailsWith<ToolError.BadArguments> { parseCall("proxmark5", bad, edition) }
+            }
+
+            assertEquals(RiskLevel.Low, RiskAssessor.assess(parseCall("proxmark5", """{"action":"info"}""", edition), edition).level)
+            assertEquals(RiskLevel.Low, RiskAssessor.assess(parseCall("proxmark5", """{"action":"alert"}""", edition), edition).level)
+            assertEquals(RiskLevel.Medium, RiskAssessor.assess(parseCall("proxmark5", """{"action":"tune"}""", edition), edition).level)
+            assertEquals(RiskLevel.Medium, RiskAssessor.assess(parseCall("proxmark5", """{"action":"hf14a_read"}""", edition), edition).level)
+            assertEquals(RiskLevel.High, RiskAssessor.assess(parseCall("proxmark5", """{"action":"wifi_start","ssid":"Lab"}""", edition), edition).level)
+
+            val pm5 = FakePm5()
+            val gate = ScriptedGate(false)
+            val exec = ToolExecutor(FakeFlipper(), gate, InMemoryAuditLog(), pm5 = pm5, edition = edition)
+            val denied = exec.execute(ToolCall("wifi", "proxmark5", """{"action":"wifi_start","ssid":"Lab","password":"pw"}"""))
+            assertEquals(ToolResultKind.denied, denied.kind)
+            assertEquals(1, gate.requests.size)
+            assertEquals(RiskLevel.High, gate.requests.single().risk)
+            assertTrue(pm5.calls.isEmpty())
+
+            val execAllow = ToolExecutor(FakeFlipper(), ScriptedGate(true), InMemoryAuditLog(), pm5 = pm5, edition = edition)
+            val hf = execAllow.execute(ToolCall("hf", "proxmark5", """{"action":"hf14a_read"}"""))
+            assertEquals(ToolResultKind.ok, hf.kind)
+            assertTrue(hf.content.contains("<<<FLIPPER_DATA"))
+            assertTrue(hf.content.contains("ATQA: 00 44"))
+            assertTrue(execAllow.isTainted)
+
+            val execDisconnected = ToolExecutor(FakeFlipper(), ScriptedGate(true), InMemoryAuditLog(), edition = edition)
+            val err = execDisconnected.execute(ToolCall("pm5", "proxmark5", """{"action":"info"}"""))
+            assertEquals(ToolResultKind.error, err.kind)
         }
-
-        assertEquals(RiskLevel.Low, RiskAssessor.assess(parseCall("proxmark5", """{"action":"info"}""", edition), edition).level)
-        assertEquals(RiskLevel.Low, RiskAssessor.assess(parseCall("proxmark5", """{"action":"alert"}""", edition), edition).level)
-        assertEquals(RiskLevel.Medium, RiskAssessor.assess(parseCall("proxmark5", """{"action":"tune"}""", edition), edition).level)
-        assertEquals(RiskLevel.Medium, RiskAssessor.assess(parseCall("proxmark5", """{"action":"hf14a_read"}""", edition), edition).level)
-        assertEquals(RiskLevel.High, RiskAssessor.assess(parseCall("proxmark5", """{"action":"wifi_start","ssid":"Lab"}""", edition), edition).level)
-
-        val pm5 = FakePm5()
-        val gate = ScriptedGate(false)
-        val exec = ToolExecutor(FakeFlipper(), gate, InMemoryAuditLog(), edition = FullEdition.withPm5(pm5))
-        val denied = exec.execute(ToolCall("wifi", "proxmark5", """{"action":"wifi_start","ssid":"Lab","password":"pw"}"""))
-        assertEquals(ToolResultKind.denied, denied.kind)
-        assertEquals(1, gate.requests.size)
-        assertEquals(RiskLevel.High, gate.requests.single().risk)
-        assertTrue(pm5.calls.isEmpty())
-
-        val execAllow = ToolExecutor(FakeFlipper(), ScriptedGate(true), InMemoryAuditLog(), edition = FullEdition.withPm5(pm5))
-        val hf = execAllow.execute(ToolCall("hf", "proxmark5", """{"action":"hf14a_read"}"""))
-        assertEquals(ToolResultKind.ok, hf.kind)
-        assertTrue(hf.content.contains("<<<FLIPPER_DATA"))
-        assertTrue(hf.content.contains("ATQA: 00 44"))
-        assertTrue(execAllow.isTainted)
-
-        val execDisconnected = ToolExecutor(FakeFlipper(), ScriptedGate(true), InMemoryAuditLog(), edition = FullEdition)
-        val err = execDisconnected.execute(ToolCall("pm5", "proxmark5", """{"action":"info"}"""))
-        assertEquals(ToolResultKind.error, err.kind)
     }
 }

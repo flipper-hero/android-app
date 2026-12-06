@@ -21,6 +21,7 @@ class ToolExecutor(
     private val gitHub: GitHubClient? = null,
     private val appControls: AppControls? = null,
     private val firmwareChecker: FirmwareUpdateChecker? = null,
+    private val pm5: Pm5Controlling? = null,
     private val settings: () -> ApprovalSettings = { ApprovalSettings() },
     private val approvedAs: AuditDecision = AuditDecision.approved,
     val nonce: String = UUID.randomUUID().toString().replace("-", "").take(8).lowercase(),
@@ -517,6 +518,12 @@ class ToolExecutor(
         AlertDevice -> {
             flipper.playAlert()
             "The Flipper is beeping and blinking"
+        }
+        is Proxmark5Call -> {
+            val activePm5 = pm5 ?: throw Pm5Error.NotConnected()
+            val output = activePm5.run(call.operation)
+            isTainted = true
+            Untrusted.wrap(output.ifEmpty { "(no response)" }, "Proxmark 5", nonce)
         }
     }
 

@@ -25,6 +25,7 @@
     <string name="fh_allow_permission_change_a738" formatted="false">"अनुमति में बदलाव की इजाज़त दें?"</string>
     <string name="fh_another_connection_attempt_is_running_ab8a" formatted="false">"कनेक्शन का एक और प्रयास चल रहा है"</string>
     <string name="fh_another_request_is_already_in_progress_7b17" formatted="false">"एक अन्य अनुरोध पहले से प्रगति पर है।"</string>
+    <string name="fh_antennas_ef4d" formatted="false">"एंटेना"</string>
     <string name="fh_app_catalog_returned_http_lld_b9d9">"ऐप कैटलॉग ने HTTP %1$s लौटाया"</string>
     <string name="fh_approvals_deb9" formatted="false">"स्वीकृतियाँ"</string>
     <string name="fh_approve_7b2c" formatted="false">"स्वीकार करें"</string>
@@ -63,6 +64,7 @@
     <string name="fh_connect_b654" formatted="false">"कनेक्ट करें"</string>
     <string name="fh_connect_to_a_flipper_first_device_tab_a102" formatted="false">"पहले एक Flipper कनेक्ट करें (डिवाइस टैब)"</string>
     <string name="fh_connect_to_a_flipper_in_the_device_tab_01e7" formatted="false">"डिवाइस टैब में एक Flipper कनेक्ट करें।"</string>
+    <string name="fh_connect_to_a_flipper_or_proxmark_5_first_device_f50e" formatted="false">"पहले Flipper या Proxmark 5 कनेक्ट करें (डिवाइस टैब)"</string>
     <string name="fh_connect_to_the_last_flipper_on_launch_df31" formatted="false">"लॉन्च पर पिछले Flipper से कनेक्ट करें"</string>
     <string name="fh_connect_to_your_flipper_in_flipperhero_once_firs_84c8" formatted="false">"पहले FlipperHero में अपना Flipper एक बार कनेक्ट करें।"</string>
     <string name="fh_connected_c2f9" formatted="false">"कनेक्टेड"</string>
@@ -71,6 +73,7 @@
     <string name="fh_connection_to_the_flipper_was_lost_fffb" formatted="false">"Flipper से कनेक्शन टूट गया"</string>
     <string name="fh_connection_verified_d73f" formatted="false">"कनेक्शन सत्यापित"</string>
     <string name="fh_could_not_reach_is_it_on_nearby_and_bluetooth_en_f258">"%1$s तक नहीं पहुँच सके। क्या यह चालू, पास में और ब्लूटूथ सक्षम है?"</string>
+    <string name="fh_could_not_read_pm5_status_0a11">"PM5 स्थिति पढ़ी नहीं जा सकी: %1$s"</string>
     <string name="fh_could_not_read_the_status_83b7">"स्थिति नहीं पढ़ी जा सकी: %1$s"</string>
     <string name="fh_could_not_start_the_microphone_3bba">"माइक्रोफ़ोन शुरू नहीं हो सका: %1$s"</string>
     <string name="fh_could_not_start_the_screen_stream_ec68">"स्क्रीन स्ट्रीम शुरू नहीं हो सकी: %1$s"</string>
@@ -144,6 +147,7 @@
     <string name="fh_medium_risk_7b44" formatted="false">"मध्यम जोखिम"</string>
     <string name="fh_make_the_flipper_beep_and_blink_0bfa" formatted="false">"Flipper से बीप और ब्लिंक करवाएँ"</string>
     <string name="fh_malformed_rpc_frame_6b22" formatted="false">"ख़राब RPC फ़्रेम"</string>
+    <string name="fh_measuring_antennas_2b46" formatted="false">"एंटेना मापे जा रहे हैं..."</string>
     <string name="fh_model_68c2" formatted="false">"मॉडल"</string>
     <string name="fh_model_api_error_lld_4ca1">"मॉडल API त्रुटि %1$s: %2$s"</string>
     <string name="fh_model_id_c7eb" formatted="false">"मॉडल ID"</string>
@@ -153,6 +157,7 @@
     <string name="fh_nearby_f153" formatted="false">"आस-पास"</string>
     <string name="fh_new_chat_009b" formatted="false">"नई चैट"</string>
     <string name="fh_no_flipper_found_yet_turn_bluetooth_on_at_the_fl_1af5" formatted="false">"अभी तक कोई Flipper नहीं मिला। Flipper पर ब्लूटूथ चालू करें (Settings &gt; Bluetooth) और उसे अनलॉक और पास रखें।"</string>
+    <string name="fh_no_iso_14443_a_tag_found_ad87" formatted="false">"कोई ISO 14443-A टैग नहीं मिला"</string>
     <string name="fh_no_actions_yet_d676" formatted="false">"अभी कोई कार्रवाई नहीं"</string>
     <string name="fh_no_app_found_for_fbcb">"'%1$s' के लिए कोई ऐप नहीं मिला"</string>
     <string name="fh_no_matching_models_1335" formatted="false">"कोई मेल खाता मॉडल नहीं"</string>
@@ -166,6 +171,7 @@
     <string name="fh_only_for_infrared_remotes_for_example_power_7e5e" formatted="false">"केवल इन्फ़्रारेड रिमोट के लिए, उदाहरण के लिए Power।"</string>
     <string name="fh_only_while_the_app_is_open_if_you_disconnect_by_9e3d" formatted="false">"केवल तब, जब ऐप खुला हो। अगर आप हाथ से डिस्कनेक्ट करते हैं, तो आपके फिर से कनेक्ट करने तक यह खुद कनेक्ट नहीं होगा।"</string>
     <string name="fh_open_bad_kb_with_the_script_loaded_not_started_2af7">"स्क्रिप्ट %1$s लोड करके Bad KB खोलें (शुरू नहीं किया गया)"</string>
+    <string name="fh_pm5_wi_fi_host_port_fb43" formatted="false">"PM5 Wi-Fi होस्ट[:पोर्ट]"</string>
     <string name="fh_pairing_failed_confirm_the_pin_shown_on_the_flip_6622" formatted="false">"पेयरिंग विफल। Flipper पर दिखाए गए PIN की पुष्टि करें।"</string>
     <string name="fh_payload_generation_needs_an_api_key_in_settings_4857" formatted="false">"फ़ाइलें बनाने के लिए सेटिंग्स में API कुंजी चाहिए"</string>
     <string name="fh_photo_attached_a668" formatted="false">"फ़ोटो जुड़ी"</string>
@@ -174,14 +180,18 @@
     <string name="fh_privacy_policy_9db1" formatted="false">"गोपनीयता नीति"</string>
     <string name="fh_provider_7cee" formatted="false">"प्रदाता"</string>
     <string name="fh_provider_documentation_63d9" formatted="false">"प्रदाता के दस्तावेज़"</string>
+    <string name="fh_proxmark_5_c0aa" formatted="false">"Proxmark 5"</string>
+    <string name="fh_proxmark_5_connection_was_lost_0d77" formatted="false">"Proxmark 5 से कनेक्शन टूट गया"</string>
     <string name="fh_re_read_what_is_installed_and_saved_on_the_flipp_ebc3" formatted="false">"Flipper पर क्या इंस्टॉल और सहेजा है, फिर से पढ़ें"</string>
     <string name="fh_read_0ece">"%1$s पढ़ें"</string>
+    <string name="fh_read_14a_43fd" formatted="false">"14A पढ़ें"</string>
     <string name="fh_read_battery_info_b53d" formatted="false">"बैटरी जानकारी पढ़ें"</string>
     <string name="fh_read_device_info_fbe0" formatted="false">"डिवाइस जानकारी पढ़ें"</string>
     <string name="fh_read_files_check_the_device_make_changes_you_app_6d56" formatted="false">"फ़ाइलें पढ़ें, डिवाइस जाँचें, आपकी स्वीकृति से बदलाव करें।"</string>
     <string name="fh_read_replies_aloud_b88c" formatted="false">"जवाब ज़ोर से पढ़ें"</string>
     <string name="fh_read_storage_info_for_ebd6">"%1$s की स्टोरेज जानकारी पढ़ें"</string>
     <string name="fh_read_the_app_settings_df1c" formatted="false">"ऐप सेटिंग्स पढ़ें"</string>
+    <string name="fh_reading_card_1f5a" formatted="false">"कार्ड पढ़ा जा रहा है..."</string>
     <string name="fh_refresh_56e3" formatted="false">"रिफ़्रेश करें"</string>
     <string name="fh_region_unlocked_fork_large_protocol_set_6a22" formatted="false">"क्षेत्र-अनलॉक फ़ोर्क, बड़ा प्रोटोकॉल सेट"</string>
     <string name="fh_reinstall_b08a" formatted="false">"फिर से इंस्टॉल करें"</string>
@@ -198,9 +208,11 @@
     <string name="fh_restart_the_flipper_68af" formatted="false">"Flipper रीस्टार्ट करें"</string>
     <string name="fh_restart_the_flipper_ed8d" formatted="false">"Flipper रीस्टार्ट करें?"</string>
     <string name="fh_restarting_the_flipper_into_the_updater_1164" formatted="false">"Flipper को अपडेटर में रीस्टार्ट किया जा रहा है"</string>
+    <string name="fh_run_proxmark_5_operation_90f2">"Proxmark 5 ऑपरेशन %1$s चलाएं"</string>
     <string name="fh_sd_card_6a20" formatted="false">"SD कार्ड"</string>
     <string name="fh_save_efc0" formatted="false">"सहेजें"</string>
     <string name="fh_saving_sends_a_short_test_message_provider_charg_325a" formatted="false">"सहेजने पर एक छोटा परीक्षण संदेश भेजा जाता है। प्रदाता शुल्क ले सकता है। हर प्रदाता की अपनी कुंजी और मॉडल अलग सहेजे जाते हैं।"</string>
+    <string name="fh_scan_proxmark_5_bluetooth_98d6" formatted="false">"Proxmark 5 स्कैन करें (ब्लूटूथ)"</string>
     <string name="fh_search_github_for_90a5">"GitHub पर \"%1$s\" खोजें"</string>
     <string name="fh_search_github_for_files_5405">"GitHub पर \"%1$s\" खोजें (.%2$s फ़ाइलें)"</string>
     <string name="fh_search_the_flipper_app_catalog_for_46b7">"Flipper ऐप कैटलॉग में \"%1$s\" खोजें"</string>
@@ -226,6 +238,7 @@
     <string name="fh_stock_firmware_from_flipper_devices_5f4c" formatted="false">"Flipper Devices का मूल फ़र्मवेयर"</string>
     <string name="fh_stop_9e25" formatted="false">"रोकें"</string>
     <string name="fh_stop_flipper_app_e00e" formatted="false">"Flipper ऐप रोकें"</string>
+    <string name="fh_stop_pm5_scan_b6b4" formatted="false">"PM5 स्कैन रोकें"</string>
     <string name="fh_stop_asking_after_reading_flipper_content_in_yol_bc33" formatted="false">"YOLO मोड में Flipper की सामग्री पढ़ने के बाद पूछना बंद करें"</string>
     <string name="fh_stop_connecting_automatically_on_launch_f1e1" formatted="false">"लॉन्च पर अपने-आप कनेक्ट करना बंद करें"</string>
     <string name="fh_stop_reading_replies_aloud_8394" formatted="false">"जवाब ज़ोर से पढ़ना बंद करें"</string>
@@ -269,6 +282,7 @@
     <string name="fh_this_request_came_right_after_the_agent_read_fil_92c9" formatted="false">"यह अनुरोध एजेंट के आपके Flipper से फ़ाइलें पढ़ने के ठीक बाद आया। किसी फ़ाइल में छिपे टेक्स्ट ने इसे कराया हो सकता है। अगर आपने यह नहीं माँगा, तो अस्वीकार करें।"</string>
     <string name="fh_too_late_to_cancel_the_flipper_s_updater_already_d195" formatted="false">"रद्द करने में देर हो चुकी: Flipper के अपडेटर के पास नया फ़र्मवेयर है और वह इसे खुद इंस्टॉल करेगा।"</string>
     <string name="fh_transmit_the_radio_signal_5ade">"रेडियो सिग्नल %1$s प्रसारित करें"</string>
+    <string name="fh_tune_68ac" formatted="false">"ट्यून"</string>
     <string name="fh_turn_off_yolo_mode_205d" formatted="false">"YOLO मोड बंद करें"</string>
     <string name="fh_turn_on_yolo_mode_changes_deletes_and_transmissi_6ded" formatted="false">"YOLO मोड चालू करें: बदलाव, डिलीट और प्रसारण बिना पूछे होंगे"</string>
     <string name="fh_unexpected_model_response_9740">"मॉडल से अप्रत्याशित जवाब: %1$s"</string>
@@ -291,6 +305,7 @@
     <string name="fh_which_nfc_cards_have_i_saved_2a0f" formatted="false">"मैंने कौन-से NFC कार्ड सहेजे हैं?"</string>
     <string name="fh_which_firmware_is_my_flipper_running_0e7c" formatted="false">"मेरे Flipper पर कौन-सा फ़र्मवेयर चल रहा है?"</string>
     <string name="fh_wi_fi_780f" formatted="false">"Wi-Fi"</string>
+    <string name="fh_wireless_b4ec" formatted="false">"वायरलेस"</string>
     <string name="fh_write_lld_bytes_to_fe79">"%2$s में %1$s बाइट लिखें"</string>
     <string name="fh_yolo_26a5" formatted="false">"YOLO"</string>
     <string name="fh_yolo_mode_3643" formatted="false">"YOLO मोड"</string>
@@ -304,6 +319,7 @@
     <string name="fh_beeps_and_blinks_so_you_can_find_the_device_f390" formatted="false">"बीप और ब्लिंक करता है ताकि आप डिवाइस ढूँढ सकें"</string>
     <string name="fh_blocked_df88" formatted="false">"ब्लॉक"</string>
     <string name="fh_cancelled_8761" formatted="false">"रद्द"</string>
+    <string name="fh_changes_proxmark_5_power_settings_2da7" formatted="false">"Proxmark 5 की पावर सेटिंग्स बदलता है"</string>
     <string name="fh_changes_a_harmless_app_preference_0988" formatted="false">"ऐप की एक हानिरहित पसंद बदलता है"</string>
     <string name="fh_changes_the_device_name_and_its_bluetooth_identi_3b66" formatted="false">"डिवाइस का नाम और उसकी ब्लूटूथ पहचान बदलता है"</string>
     <string name="fh_changes_which_model_provider_receives_your_conve_a89a" formatted="false">"बदलता है कि कौन-सा मॉडल प्रदाता आपकी बातचीत और फ़ाइल सामग्री पाता है"</string>
@@ -311,6 +327,7 @@
     <string name="fh_charging_511b" formatted="false">"चार्ज हो रहा"</string>
     <string name="fh_closes_the_app_running_on_the_flipper_b210" formatted="false">"Flipper पर चल रहा ऐप बंद करता है"</string>
     <string name="fh_connecting_to_3ea8">"%1$s से कनेक्ट हो रहा है"</string>
+    <string name="fh_connects_the_proxmark_5_to_wi_fi_and_opens_a_tcp_88df" formatted="false">"Proxmark 5 को Wi-Fi से जोड़ता है और TCP नियंत्रण पोर्ट खोलता है"</string>
     <string name="fh_creates_a_folder_7d0a" formatted="false">"एक फ़ोल्डर बनाता है"</string>
     <string name="fh_deletes_a_folder_and_its_contents_fb5d" formatted="false">"एक फ़ोल्डर और उसकी सामग्री हटाता है"</string>
     <string name="fh_deletes_data_00bc" formatted="false">"डेटा हटाता है"</string>
@@ -319,7 +336,10 @@
     <string name="fh_emulates_this_125_khz_tag_to_any_nearby_reader_1bb6" formatted="false">"इस 125 kHz टैग को पास के किसी भी रीडर के लिए एमुलेट करता है"</string>
     <string name="fh_emulates_this_card_to_any_nearby_reader_083b" formatted="false">"इस कार्ड को पास के किसी भी रीडर के लिए एमुलेट करता है"</string>
     <string name="fh_emulates_this_ibutton_key_672b" formatted="false">"इस iButton कुंजी को एमुलेट करता है"</string>
+    <string name="fh_energizes_the_proxmark_5_13_56_mhz_field_to_read_e794" formatted="false">"ISO 14443-A टैग पढ़ने के लिए Proxmark 5 का 13.56 MHz फ़ील्ड सक्रिय करता है"</string>
+    <string name="fh_energizes_the_proxmark_5_lf_and_hf_antennas_to_m_2087" formatted="false">"ट्यूनिंग मापने के लिए Proxmark 5 के LF और HF एंटीना सक्रिय करता है"</string>
     <string name="fh_failed_5f5f" formatted="false">"विफल"</string>
+    <string name="fh_flashes_the_proxmark_5_led_or_plays_a_chime_dd12" formatted="false">"Proxmark 5 का LED चमकाता है या बीप बजाता है"</string>
     <string name="fh_hidden_configuration_file_at_the_sd_card_root_939b" formatted="false">"SD कार्ड के रूट में छिपी कॉन्फ़िगरेशन फ़ाइल"</string>
     <string name="fh_ibutton_key_bfbe" formatted="false">"iButton कुंजी"</string>
     <string name="fh_installs_an_app_that_can_run_code_on_the_device_06cf">"ऐप '%1$s' इंस्टॉल करता है जो डिवाइस पर कोड चला सकता है"</string>
@@ -345,6 +365,7 @@
     <string name="fh_ready_75c0" formatted="false">"तैयार"</string>
     <string name="fh_refusing_recursive_delete_of_a_top_level_folder_39dd" formatted="false">"शीर्ष-स्तरीय फ़ोल्डर का रिकर्सिव डिलीट अस्वीकार"</string>
     <string name="fh_removes_the_protection_against_instructions_plan_077e" formatted="false">"Flipper की फ़ाइलों में छिपाए गए निर्देशों से सुरक्षा हटाता है"</string>
+    <string name="fh_renames_the_proxmark_5_bluetooth_module_and_rebo_0489" formatted="false">"Proxmark 5 के ब्लूटूथ मॉड्यूल का नाम बदलकर उसे रीबूट करता है"</string>
     <string name="fh_replaces_the_firmware_takes_15_to_25_minutes_and_1b52" formatted="false">"फ़र्मवेयर बदलता है; 15 से 25 मिनट लगते हैं और Flipper रीस्टार्ट होता है"</string>
     <string name="fh_restarts_the_flipper_whatever_runs_on_it_stops_a_84af" formatted="false">"Flipper रीस्टार्ट करता है; उस पर जो चल रहा है वह रुकता है और कनेक्शन थोड़ी देर टूटता है"</string>
     <string name="fh_running_3c49" formatted="false">"चल रहा"</string>
@@ -353,6 +374,7 @@
     <string name="fh_sends_a_paid_test_message_to_your_model_provider_e3b1" formatted="false">"आपके मॉडल प्रदाता को सशुल्क परीक्षण संदेश भेजता है"</string>
     <string name="fh_sends_an_infrared_command_1fee" formatted="false">"इन्फ़्रारेड कमांड भेजता है"</string>
     <string name="fh_starts_an_app_on_the_device_ecb3" formatted="false">"डिवाइस पर एक ऐप शुरू करता है"</string>
+    <string name="fh_stops_proxmark_5_wi_fi_and_returns_to_bluetooth_ae11" formatted="false">"Proxmark 5 का Wi-Fi बंद कर केवल ब्लूटूथ पर लौटता है"</string>
     <string name="fh_stops_an_update_before_anything_is_installed_4516" formatted="false">"कुछ भी इंस्टॉल होने से पहले अपडेट रोकता है"</string>
     <string name="fh_takes_a_screenshot_of_the_flipper_b033" formatted="false">"Flipper का स्क्रीनशॉट लेता है"</string>
     <string name="fh_target_can_execute_code_or_reconfigure_the_devic_5f4c" formatted="false">"लक्ष्य कोड चला सकता है या डिवाइस को फिर से कॉन्फ़िगर कर सकता है"</string>

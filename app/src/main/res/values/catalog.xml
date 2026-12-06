@@ -25,6 +25,7 @@
     <string name="fh_allow_permission_change_a738" formatted="false">"Allow permission change?"</string>
     <string name="fh_another_connection_attempt_is_running_ab8a" formatted="false">"Another connection attempt is running"</string>
     <string name="fh_another_request_is_already_in_progress_7b17" formatted="false">"Another request is already in progress."</string>
+    <string name="fh_antennas_ef4d" formatted="false">"Antennas"</string>
     <string name="fh_app_catalog_returned_http_lld_b9d9">"App catalog returned HTTP %1$s"</string>
     <string name="fh_approvals_deb9" formatted="false">"Approvals"</string>
     <string name="fh_approve_7b2c" formatted="false">"Approve"</string>
@@ -63,6 +64,7 @@
     <string name="fh_connect_b654" formatted="false">"Connect"</string>
     <string name="fh_connect_to_a_flipper_first_device_tab_a102" formatted="false">"Connect to a Flipper first (Device tab)"</string>
     <string name="fh_connect_to_a_flipper_in_the_device_tab_01e7" formatted="false">"Connect to a Flipper in the Device tab."</string>
+    <string name="fh_connect_to_a_flipper_or_proxmark_5_first_device_f50e" formatted="false">"Connect to a Flipper or Proxmark 5 first (Device tab)"</string>
     <string name="fh_connect_to_the_last_flipper_on_launch_df31" formatted="false">"Connect to the last Flipper on launch"</string>
     <string name="fh_connect_to_your_flipper_in_flipperhero_once_firs_84c8" formatted="false">"Connect to your Flipper in FlipperHero once first."</string>
     <string name="fh_connected_c2f9" formatted="false">"Connected"</string>
@@ -71,6 +73,7 @@
     <string name="fh_connection_to_the_flipper_was_lost_fffb" formatted="false">"Connection to the Flipper was lost"</string>
     <string name="fh_connection_verified_d73f" formatted="false">"Connection verified"</string>
     <string name="fh_could_not_reach_is_it_on_nearby_and_bluetooth_en_f258">"Could not reach %1$s. Is it on, nearby and Bluetooth enabled?"</string>
+    <string name="fh_could_not_read_pm5_status_0a11">"Could not read PM5 status: %1$s"</string>
     <string name="fh_could_not_read_the_status_83b7">"Could not read the status: %1$s"</string>
     <string name="fh_could_not_start_the_microphone_3bba">"Could not start the microphone: %1$s"</string>
     <string name="fh_could_not_start_the_screen_stream_ec68">"Could not start the screen stream: %1$s"</string>
@@ -144,6 +147,7 @@
     <string name="fh_medium_risk_7b44" formatted="false">"MEDIUM RISK"</string>
     <string name="fh_make_the_flipper_beep_and_blink_0bfa" formatted="false">"Make the Flipper beep and blink"</string>
     <string name="fh_malformed_rpc_frame_6b22" formatted="false">"Malformed RPC frame"</string>
+    <string name="fh_measuring_antennas_2b46" formatted="false">"Measuring antennas..."</string>
     <string name="fh_model_68c2" formatted="false">"Model"</string>
     <string name="fh_model_api_error_lld_4ca1">"Model API error %1$s: %2$s"</string>
     <string name="fh_model_id_c7eb" formatted="false">"Model ID"</string>
@@ -153,6 +157,7 @@
     <string name="fh_nearby_f153" formatted="false">"Nearby"</string>
     <string name="fh_new_chat_009b" formatted="false">"New chat"</string>
     <string name="fh_no_flipper_found_yet_turn_bluetooth_on_at_the_fl_1af5" formatted="false">"No Flipper found yet. Turn Bluetooth on at the Flipper (Settings &gt; Bluetooth) and keep it unlocked and close."</string>
+    <string name="fh_no_iso_14443_a_tag_found_ad87" formatted="false">"No ISO 14443-A tag found"</string>
     <string name="fh_no_actions_yet_d676" formatted="false">"No actions yet"</string>
     <string name="fh_no_app_found_for_fbcb">"No app found for '%1$s'"</string>
     <string name="fh_no_matching_models_1335" formatted="false">"No matching models"</string>
@@ -166,6 +171,7 @@
     <string name="fh_only_for_infrared_remotes_for_example_power_7e5e" formatted="false">"Only for infrared remotes, for example Power."</string>
     <string name="fh_only_while_the_app_is_open_if_you_disconnect_by_9e3d" formatted="false">"Only while the app is open. If you disconnect by hand, it will not reconnect on its own until you connect again."</string>
     <string name="fh_open_bad_kb_with_the_script_loaded_not_started_2af7">"Open Bad KB with the script %1$s loaded (not started)"</string>
+    <string name="fh_pm5_wi_fi_host_port_fb43" formatted="false">"PM5 Wi-Fi host[:port]"</string>
     <string name="fh_pairing_failed_confirm_the_pin_shown_on_the_flip_6622" formatted="false">"Pairing failed. Confirm the PIN shown on the Flipper."</string>
     <string name="fh_payload_generation_needs_an_api_key_in_settings_4857" formatted="false">"Payload generation needs an API key in Settings"</string>
     <string name="fh_photo_attached_a668" formatted="false">"Photo attached"</string>
@@ -174,14 +180,18 @@
     <string name="fh_privacy_policy_9db1" formatted="false">"Privacy Policy"</string>
     <string name="fh_provider_7cee" formatted="false">"Provider"</string>
     <string name="fh_provider_documentation_63d9" formatted="false">"Provider documentation"</string>
+    <string name="fh_proxmark_5_c0aa" formatted="false">"Proxmark 5"</string>
+    <string name="fh_proxmark_5_connection_was_lost_0d77" formatted="false">"Proxmark 5 connection was lost"</string>
     <string name="fh_re_read_what_is_installed_and_saved_on_the_flipp_ebc3" formatted="false">"Re-read what is installed and saved on the Flipper"</string>
     <string name="fh_read_0ece">"Read %1$s"</string>
+    <string name="fh_read_14a_43fd" formatted="false">"Read 14A"</string>
     <string name="fh_read_battery_info_b53d" formatted="false">"Read battery info"</string>
     <string name="fh_read_device_info_fbe0" formatted="false">"Read device info"</string>
     <string name="fh_read_files_check_the_device_make_changes_you_app_6d56" formatted="false">"Read files, check the device, make changes you approve."</string>
     <string name="fh_read_replies_aloud_b88c" formatted="false">"Read replies aloud"</string>
     <string name="fh_read_storage_info_for_ebd6">"Read storage info for %1$s"</string>
     <string name="fh_read_the_app_settings_df1c" formatted="false">"Read the app settings"</string>
+    <string name="fh_reading_card_1f5a" formatted="false">"Reading card..."</string>
     <string name="fh_refresh_56e3" formatted="false">"Refresh"</string>
     <string name="fh_region_unlocked_fork_large_protocol_set_6a22" formatted="false">"Region-unlocked fork, large protocol set"</string>
     <string name="fh_reinstall_b08a" formatted="false">"Reinstall"</string>
@@ -198,9 +208,11 @@
     <string name="fh_restart_the_flipper_68af" formatted="false">"Restart the Flipper"</string>
     <string name="fh_restart_the_flipper_ed8d" formatted="false">"Restart the Flipper?"</string>
     <string name="fh_restarting_the_flipper_into_the_updater_1164" formatted="false">"Restarting the Flipper into the updater"</string>
+    <string name="fh_run_proxmark_5_operation_90f2">"Run Proxmark 5 operation %1$s"</string>
     <string name="fh_sd_card_6a20" formatted="false">"SD card"</string>
     <string name="fh_save_efc0" formatted="false">"Save"</string>
     <string name="fh_saving_sends_a_short_test_message_provider_charg_325a" formatted="false">"Saving sends a short test message. Provider charges may apply. Each provider keeps its own key and model."</string>
+    <string name="fh_scan_proxmark_5_bluetooth_98d6" formatted="false">"Scan Proxmark 5 (Bluetooth)"</string>
     <string name="fh_search_github_for_90a5">"Search GitHub for \"%1$s\""</string>
     <string name="fh_search_github_for_files_5405">"Search GitHub for \"%1$s\" (.%2$s files)"</string>
     <string name="fh_search_the_flipper_app_catalog_for_46b7">"Search the Flipper app catalog for \"%1$s\""</string>
@@ -226,6 +238,7 @@
     <string name="fh_stock_firmware_from_flipper_devices_5f4c" formatted="false">"Stock firmware from Flipper Devices"</string>
     <string name="fh_stop_9e25" formatted="false">"Stop"</string>
     <string name="fh_stop_flipper_app_e00e" formatted="false">"Stop Flipper App"</string>
+    <string name="fh_stop_pm5_scan_b6b4" formatted="false">"Stop PM5 scan"</string>
     <string name="fh_stop_asking_after_reading_flipper_content_in_yol_bc33" formatted="false">"Stop asking after reading Flipper content in YOLO mode"</string>
     <string name="fh_stop_connecting_automatically_on_launch_f1e1" formatted="false">"Stop connecting automatically on launch"</string>
     <string name="fh_stop_reading_replies_aloud_8394" formatted="false">"Stop reading replies aloud"</string>
@@ -269,6 +282,7 @@
     <string name="fh_this_request_came_right_after_the_agent_read_fil_92c9" formatted="false">"This request came right after the agent read files from your Flipper. Text planted in a file could have caused it. If you did not ask for this, deny."</string>
     <string name="fh_too_late_to_cancel_the_flipper_s_updater_already_d195" formatted="false">"Too late to cancel: the Flipper's updater already has the new firmware and installs it on its own."</string>
     <string name="fh_transmit_the_radio_signal_5ade">"Transmit the radio signal %1$s"</string>
+    <string name="fh_tune_68ac" formatted="false">"Tune"</string>
     <string name="fh_turn_off_yolo_mode_205d" formatted="false">"Turn off YOLO mode"</string>
     <string name="fh_turn_on_yolo_mode_changes_deletes_and_transmissi_6ded" formatted="false">"Turn on YOLO mode: changes, deletes and transmissions run without asking"</string>
     <string name="fh_unexpected_model_response_9740">"Unexpected model response: %1$s"</string>
@@ -291,6 +305,7 @@
     <string name="fh_which_nfc_cards_have_i_saved_2a0f" formatted="false">"Which NFC cards have I saved?"</string>
     <string name="fh_which_firmware_is_my_flipper_running_0e7c" formatted="false">"Which firmware is my Flipper running?"</string>
     <string name="fh_wi_fi_780f" formatted="false">"Wi-Fi"</string>
+    <string name="fh_wireless_b4ec" formatted="false">"Wireless"</string>
     <string name="fh_write_lld_bytes_to_fe79">"Write %1$s bytes to %2$s"</string>
     <string name="fh_yolo_26a5" formatted="false">"YOLO"</string>
     <string name="fh_yolo_mode_3643" formatted="false">"YOLO mode"</string>
@@ -304,6 +319,7 @@
     <string name="fh_beeps_and_blinks_so_you_can_find_the_device_f390" formatted="false">"beeps and blinks so you can find the device"</string>
     <string name="fh_blocked_df88" formatted="false">"blocked"</string>
     <string name="fh_cancelled_8761" formatted="false">"cancelled"</string>
+    <string name="fh_changes_proxmark_5_power_settings_2da7" formatted="false">"changes Proxmark 5 power settings"</string>
     <string name="fh_changes_a_harmless_app_preference_0988" formatted="false">"changes a harmless app preference"</string>
     <string name="fh_changes_the_device_name_and_its_bluetooth_identi_3b66" formatted="false">"changes the device name and its Bluetooth identity"</string>
     <string name="fh_changes_which_model_provider_receives_your_conve_a89a" formatted="false">"changes which model provider receives your conversation and file contents"</string>
@@ -311,6 +327,7 @@
     <string name="fh_charging_511b" formatted="false">"charging"</string>
     <string name="fh_closes_the_app_running_on_the_flipper_b210" formatted="false">"closes the app running on the Flipper"</string>
     <string name="fh_connecting_to_3ea8">"connecting to %1$s"</string>
+    <string name="fh_connects_the_proxmark_5_to_wi_fi_and_opens_a_tcp_88df" formatted="false">"connects the Proxmark 5 to Wi-Fi and opens a TCP control port"</string>
     <string name="fh_creates_a_folder_7d0a" formatted="false">"creates a folder"</string>
     <string name="fh_deletes_a_folder_and_its_contents_fb5d" formatted="false">"deletes a folder and its contents"</string>
     <string name="fh_deletes_data_00bc" formatted="false">"deletes data"</string>
@@ -319,7 +336,10 @@
     <string name="fh_emulates_this_125_khz_tag_to_any_nearby_reader_1bb6" formatted="false">"emulates this 125 kHz tag to any nearby reader"</string>
     <string name="fh_emulates_this_card_to_any_nearby_reader_083b" formatted="false">"emulates this card to any nearby reader"</string>
     <string name="fh_emulates_this_ibutton_key_672b" formatted="false">"emulates this iButton key"</string>
+    <string name="fh_energizes_the_proxmark_5_13_56_mhz_field_to_read_e794" formatted="false">"energizes the Proxmark 5 13.56 MHz field to read an ISO 14443-A tag"</string>
+    <string name="fh_energizes_the_proxmark_5_lf_and_hf_antennas_to_m_2087" formatted="false">"energizes the Proxmark 5 LF and HF antennas to measure tuning"</string>
     <string name="fh_failed_5f5f" formatted="false">"failed"</string>
+    <string name="fh_flashes_the_proxmark_5_led_or_plays_a_chime_dd12" formatted="false">"flashes the Proxmark 5 LED or plays a chime"</string>
     <string name="fh_hidden_configuration_file_at_the_sd_card_root_939b" formatted="false">"hidden configuration file at the SD card root"</string>
     <string name="fh_ibutton_key_bfbe" formatted="false">"iButton key"</string>
     <string name="fh_installs_an_app_that_can_run_code_on_the_device_06cf">"installs an app '%1$s' that can run code on the device"</string>
@@ -345,6 +365,7 @@
     <string name="fh_ready_75c0" formatted="false">"ready"</string>
     <string name="fh_refusing_recursive_delete_of_a_top_level_folder_39dd" formatted="false">"refusing recursive delete of a top-level folder"</string>
     <string name="fh_removes_the_protection_against_instructions_plan_077e" formatted="false">"removes the protection against instructions planted in files on the Flipper"</string>
+    <string name="fh_renames_the_proxmark_5_bluetooth_module_and_rebo_0489" formatted="false">"renames the Proxmark 5 Bluetooth module and reboots it"</string>
     <string name="fh_replaces_the_firmware_takes_15_to_25_minutes_and_1b52" formatted="false">"replaces the firmware; takes 15 to 25 minutes and the Flipper restarts"</string>
     <string name="fh_restarts_the_flipper_whatever_runs_on_it_stops_a_84af" formatted="false">"restarts the Flipper; whatever runs on it stops and the connection drops briefly"</string>
     <string name="fh_running_3c49" formatted="false">"running"</string>
@@ -353,6 +374,7 @@
     <string name="fh_sends_a_paid_test_message_to_your_model_provider_e3b1" formatted="false">"sends a paid test message to your model provider"</string>
     <string name="fh_sends_an_infrared_command_1fee" formatted="false">"sends an infrared command"</string>
     <string name="fh_starts_an_app_on_the_device_ecb3" formatted="false">"starts an app on the device"</string>
+    <string name="fh_stops_proxmark_5_wi_fi_and_returns_to_bluetooth_ae11" formatted="false">"stops Proxmark 5 Wi-Fi and returns to Bluetooth only"</string>
     <string name="fh_stops_an_update_before_anything_is_installed_4516" formatted="false">"stops an update before anything is installed"</string>
     <string name="fh_takes_a_screenshot_of_the_flipper_b033" formatted="false">"takes a screenshot of the Flipper"</string>
     <string name="fh_target_can_execute_code_or_reconfigure_the_devic_5f4c" formatted="false">"target can execute code or reconfigure the device"</string>

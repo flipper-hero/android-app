@@ -24,8 +24,10 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material.icons.filled.Build
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.AlertDialog
@@ -51,13 +53,14 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import hero.flipper.app.BuildConfig
-import hero.flipper.app.EditionDeviceSection
+import hero.flipper.app.EditionPm5BridgeButton
 import hero.flipper.app.HeroModel
 import hero.flipper.app.HeroShortcut
 import hero.flipper.app.R
 import hero.flipper.app.nav.ConfirmKind
 import hero.flipper.kit.FlipperName
 import hero.flipper.kit.FlipperPath
+import java.util.Locale
 
 @Composable
 fun DeviceScreen(model: HeroModel) {
@@ -70,15 +73,16 @@ fun DeviceScreen(model: HeroModel) {
                 modifier = Modifier
                     .fillMaxSize()
                     .verticalScroll(rememberScrollState())
-                    .padding(16.dp),
-                verticalArrangement = Arrangement.spacedBy(14.dp),
+                    .padding(horizontal = 16.dp, vertical = 12.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
                 if (model.connected) {
                     ConnectedContent(model)
                 } else {
+                    if (model.pm5.connected) Pm5Section(model)
                     DisconnectedContent(model)
+                    if (!model.pm5.connected) Pm5Section(model)
                 }
-                EditionDeviceSection(model)
                 Spacer(Modifier.height(8.dp))
             }
         }
@@ -192,6 +196,9 @@ private fun DisconnectedContent(model: HeroModel) {
 private fun ConnectedContent(model: HeroModel) {
     val context = LocalContext.current
     DeviceCard(model)
+    if (model.pm5.connected) {
+        Pm5Section(model)
+    }
 
     model.statusMessage?.let {
         HeroCard {
@@ -338,6 +345,240 @@ private fun ConnectedContent(model: HeroModel) {
             ShortcutChip(t(context, "Stop Flipper App")) { model.openShortcut(HeroShortcut.Stop) }
         }
     }
+    if (!model.pm5.connected) {
+        Pm5Section(model)
+    }
+}
+
+@SuppressLint("MissingPermission")
+@Composable
+private fun Pm5Section(model: HeroModel) {
+    val pm5 = model.pm5
+    val context = LocalContext.current
+
+    if (!pm5.connected) {
+        SectionLabel(t(context, "Proxmark 5"))
+    }
+    pm5.statusError?.let { err ->
+        HeroCard {
+            Text(t(context, "Could not read PM5 status: %@", err), color = HeroWarning, fontSize = 13.sp)
+        }
+    }
+
+    if (pm5.connected) {
+        HeroCard {
+            Row(
+                Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    pm5.connectionLabel.ifEmpty { t(context, "Proxmark 5") },
+                    color = HeroInk,
+                    fontSize = 20.sp,
+                    fontWeight = FontWeight.Bold,
+                )
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(5.dp),
+                        modifier = Modifier
+                            .background(HeroOk.copy(alpha = 0.14f), RoundedCornerShape(999.dp))
+                            .padding(horizontal = 8.dp, vertical = 4.dp),
+                    ) {
+                        Box(Modifier.size(7.dp).background(HeroOk, CircleShape))
+                        Text(t(context, "Connected"), color = HeroOk, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                    }
+                    Icon(
+                        Icons.Default.Refresh,
+                        contentDescription = t(context, "Refresh"),
+                        tint = HeroSecondaryInk,
+                        modifier = Modifier
+                            .size(18.dp)
+                            .clip(CircleShape)
+                            .clickable(enabled = !pm5.busy) { pm5.refreshStatus() },
+                    )
+                }
+            }
+            pm5.info?.version?.os?.takeIf { it.isNotEmpty() }?.let { os ->
+                Text(os, color = HeroSecondaryInk, fontFamily = FontFamily.Monospace, fontSize = 12.sp)
+            }
+            val bat = pm5.info?.battery
+            val tune = pm5.lastTune
+            val ble = pm5.info?.ble
+            val wifi = pm5.info?.wifi
+            if (bat != null || tune != null || ble != null || wifi != null) {
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                    if (bat != null) {
+                        Meter(
+                            t(context, "Battery"),
+                            bat.socPct / 100f,
+                            "${bat.socPct}% · ${String.format(Locale.US, "%.2f V", bat.voltageMv / 1000f)}",
+                            Modifier.weight(1f),
+                        )
+                    }
+                    if (tune != null) {
+                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                            Text(t(context, "Antennas"), color = HeroAccent, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                            Text(
+                                String.format(Locale.US, "LF %.1f V · HF %.1f V", tune.lf125Mv / 1000f, tune.hfMv / 1000f),
+                                color = if (tune.lfOk && tune.hfOk) HeroOk else HeroWarning,
+                                fontFamily = FontFamily.Monospace,
+                                fontSize = 12.sp,
+                                fontWeight = FontWeight.SemiBold,
+                                maxLines = 1,
+                            )
+                            Text(
+                                String.format(Locale.US, "%.0f kHz peak", tune.peakKhz),
+                                color = HeroSecondaryInk,
+                                fontFamily = FontFamily.Monospace,
+                                fontSize = 12.sp,
+                                maxLines = 1,
+                            )
+                        }
+                    } else if (ble != null || wifi != null) {
+                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                            ble?.let {
+                                Text(t(context, "Bluetooth"), color = HeroAccent, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                                Text(
+                                    "${it.state} (${it.name})",
+                                    color = HeroSecondaryInk,
+                                    fontFamily = FontFamily.Monospace,
+                                    fontSize = 12.sp,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                )
+                            }
+                            wifi?.let {
+                                Text(
+                                    "Wi-Fi: ${it.ip ?: it.stateName}",
+                                    color = HeroSecondaryInk,
+                                    fontFamily = FontFamily.Monospace,
+                                    fontSize = 12.sp,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+            pm5.lastCard?.let { card ->
+                HeroDivider()
+                Row(
+                    Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text(
+                            "14A",
+                            color = HeroAccent,
+                            fontFamily = FontFamily.Monospace,
+                            fontSize = 11.sp,
+                            fontWeight = FontWeight.Bold,
+                            modifier = Modifier
+                                .background(HeroAccent.copy(alpha = 0.16f), RoundedCornerShape(6.dp))
+                                .padding(horizontal = 6.dp, vertical = 2.dp),
+                        )
+                        Text(card.uidHex, color = HeroInk, fontFamily = FontFamily.Monospace, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                    }
+                    Text(
+                        "ATQA ${card.atqaHex} · SAK ${card.sakHex}",
+                        color = HeroSecondaryInk,
+                        fontFamily = FontFamily.Monospace,
+                        fontSize = 11.sp,
+                        maxLines = 1,
+                    )
+                }
+            } ?: pm5.lastCardNote?.let { note ->
+                HeroDivider()
+                Text(note, color = HeroSecondaryInk, fontSize = 12.sp)
+            }
+            if (pm5.busy) {
+                LinearProgressIndicator(
+                    modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(4.dp)),
+                    color = HeroAccent,
+                    trackColor = Color.White.copy(alpha = 0.08f),
+                )
+            }
+            HeroDivider()
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                ActionTile(t(context, "Tune"), Icons.Default.Build, HeroAccent, Modifier.weight(1f)) {
+                    pm5.runTune()
+                }
+                ActionTile(t(context, "Read 14A"), Icons.Default.Search, HeroAccent, Modifier.weight(1f)) {
+                    pm5.readHf14a()
+                }
+                ActionTile(t(context, "Alert"), Icons.Default.Notifications, HeroAccent, Modifier.weight(1f)) {
+                    pm5.alert()
+                }
+                ActionTile(t(context, "Disconnect"), Icons.Default.Close, HeroDanger, Modifier.weight(1f)) {
+                    pm5.disconnect()
+                }
+            }
+        }
+    } else {
+        HeroCard {
+            if (pm5.connecting) {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    CircularProgressIndicator(modifier = Modifier.size(18.dp), color = HeroAccent, strokeWidth = 2.dp)
+                    Text(t(context, "Connecting to %@...", pm5.connectionLabel), color = HeroInk, fontSize = 14.sp)
+                }
+            } else {
+                EditionPm5BridgeButton(model)
+                OutlinedButton(
+                    onClick = { if (pm5.scanning) pm5.stopScan() else pm5.scan() },
+                    shape = RoundedCornerShape(12.dp),
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    Text(
+                        if (pm5.scanning) t(context, "Stop PM5 scan") else t(context, "Scan Proxmark 5 (Bluetooth)"),
+                        color = HeroAccent,
+                        fontWeight = FontWeight.SemiBold,
+                    )
+                }
+                pm5.found.forEach { dev ->
+                    HeroDivider()
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(RoundedCornerShape(8.dp))
+                            .clickable { pm5.connectBle(dev) }
+                            .padding(vertical = 8.dp),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Text(dev.name, color = HeroInk, fontSize = 14.sp, fontWeight = FontWeight.Medium)
+                        Text(t(context, "%lld dBm", dev.rssi.toLong()), color = HeroSecondaryInk, fontFamily = FontFamily.Monospace, fontSize = 12.sp)
+                    }
+                }
+                Row(
+                    Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    OutlinedTextField(
+                        value = pm5.hostDraft,
+                        onValueChange = { pm5.hostDraft = it },
+                        label = { Text(t(context, "PM5 Wi-Fi host[:port]")) },
+                        singleLine = true,
+                        modifier = Modifier.weight(1f),
+                    )
+                    Button(
+                        onClick = { pm5.connectTcp() },
+                        enabled = pm5.hostDraft.trim().isNotEmpty(),
+                        colors = ButtonDefaults.buttonColors(containerColor = HeroAccent, contentColor = Color.Black),
+                    ) {
+                        Text(t(context, "Connect"), fontWeight = FontWeight.SemiBold)
+                    }
+                }
+            }
+        }
+    }
 }
 
 @Composable
@@ -396,9 +637,9 @@ internal fun ActionTile(
             .clip(RoundedCornerShape(12.dp))
             .background(Color.White.copy(alpha = 0.05f))
             .clickable(onClick = onClick)
-            .padding(vertical = 12.dp, horizontal = 4.dp),
+            .padding(vertical = 10.dp, horizontal = 4.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(6.dp),
+        verticalArrangement = Arrangement.spacedBy(5.dp),
     ) {
         Icon(icon, contentDescription = title, tint = tint, modifier = Modifier.size(20.dp))
         Text(title, color = tint, fontSize = 11.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)

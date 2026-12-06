@@ -7,9 +7,7 @@
     <string name="fh_bad_kb_scripts_start_without_anyone_pressing_run_3969" formatted="false">"Bad KB scripts start without anyone pressing Run"</string>
     <string name="fh_capabilities_ca09" formatted="false">"Capabilities"</string>
     <string name="fh_compile_the_last_lld_audit_entries_into_an_engag_0611">"Compile the last %1$s audit entries into an engagement report"</string>
-    <string name="fh_connect_to_a_flipper_or_proxmark_5_first_device_f50e" formatted="false">"Connect to a Flipper or Proxmark 5 first (Device tab)"</string>
     <string name="fh_connect_via_flipper_bridge_e999" formatted="false">"Connect via Flipper Bridge"</string>
-    <string name="fh_could_not_read_pm5_status_0a11">"Could not read PM5 status: %1$s"</string>
     <string name="fh_disarm_f26d" formatted="false">"Disarm"</string>
     <string name="fh_disarm_engagement_mode_4db4" formatted="false">"Disarm Engagement Mode"</string>
     <string name="fh_drive_gpio_pin_5a0f">"Drive GPIO pin %1$s %2$s"</string>
@@ -25,16 +23,11 @@
     <string name="fh_hold_to_arm_427e" formatted="false">"Hold to arm"</string>
     <string name="fh_invalid_marauder_parameters_4499" formatted="false">"Invalid Marauder parameters"</string>
     <string name="fh_marauder_did_not_accept_the_selected_target_fd09" formatted="false">"Marauder did not accept the selected target"</string>
-    <string name="fh_pm5_wi_fi_host_port_fb43" formatted="false">"PM5 Wi-Fi host[:port]"</string>
-    <string name="fh_proxmark_5_c0aa" formatted="false">"Proxmark 5"</string>
-    <string name="fh_proxmark_5_connection_was_lost_0d77" formatted="false">"Proxmark 5 connection was lost"</string>
     <string name="fh_raw_commands_can_reach_anything_the_firmware_exp_0ead" formatted="false">"Raw commands can reach anything the firmware exposes, including paths the normal tools protect. Started Bad KB scripts type into whatever machine the Flipper is plugged into."</string>
     <string name="fh_raw_device_commands_rpc_raw_3fef" formatted="false">"Raw device commands (rpc_raw)"</string>
     <string name="fh_read_the_level_of_gpio_pin_1455">"Read the level of GPIO pin %1$s"</string>
     <string name="fh_run_marauder_operation_1e9a">"Run Marauder operation %1$s"</string>
-    <string name="fh_run_proxmark_5_operation_90f2">"Run Proxmark 5 operation %1$s"</string>
     <string name="fh_run_actions_without_prompts_f82f" formatted="false">"Run actions without prompts"</string>
-    <string name="fh_scan_proxmark_5_bluetooth_98d6" formatted="false">"Scan Proxmark 5 (Bluetooth)"</string>
     <string name="fh_scope_4651" formatted="false">"Scope"</string>
     <string name="fh_scope_note_e_g_client_name_or_location_68b9" formatted="false">"Scope note, e.g. client name or location"</string>
     <string name="fh_send_the_raw_device_command_fa8f">"Send the raw device command %1$s"</string>
@@ -43,25 +36,17 @@
     <string name="fh_shown_on_the_banner_and_given_to_the_agent_so_it_213e" formatted="false">"Shown on the banner and given to the agent, so it can tell what is in scope."</string>
     <string name="fh_start_bad_kb_scripts_badusb_execute_d60c" formatted="false">"Start Bad KB scripts (badusb_execute)"</string>
     <string name="fh_start_the_bad_kb_script_on_the_flipper_now_6823">"Start the Bad KB script %1$s on the Flipper now"</string>
-    <string name="fh_stop_pm5_scan_b6b4" formatted="false">"Stop PM5 scan"</string>
     <string name="fh_the_agent_runs_actions_without_asking_scope_c12b">"The agent runs actions without asking. Scope: %1$s"</string>
     <string name="fh_the_agent_runs_actions_without_asking_stay_in_sc_e413" formatted="false">"The agent runs actions without asking. Stay in scope."</string>
     <string name="fh_captures_nearby_wi_fi_traffic_61ae" formatted="false">"captures nearby Wi-Fi traffic"</string>
-    <string name="fh_changes_proxmark_5_power_settings_2da7" formatted="false">"changes Proxmark 5 power settings"</string>
-    <string name="fh_connects_the_proxmark_5_to_wi_fi_and_opens_a_tcp_88df" formatted="false">"connects the Proxmark 5 to Wi-Fi and opens a TCP control port"</string>
     <string name="fh_drives_gpio_pin_from_the_expansion_header_9f9d">"drives GPIO pin %1$s from the expansion header"</string>
     <string name="fh_ends_engagement_mode_the_agent_asks_again_ecef" formatted="false">"ends engagement mode; the agent asks again"</string>
-    <string name="fh_energizes_the_proxmark_5_13_56_mhz_field_to_read_e794" formatted="false">"energizes the Proxmark 5 13.56 MHz field to read an ISO 14443-A tag"</string>
-    <string name="fh_energizes_the_proxmark_5_lf_and_hf_antennas_to_m_2087" formatted="false">"energizes the Proxmark 5 LF and HF antennas to measure tuning"</string>
     <string name="fh_engaged_325e" formatted="false">"engaged"</string>
-    <string name="fh_flashes_the_proxmark_5_led_or_plays_a_chime_dd12" formatted="false">"flashes the Proxmark 5 LED or plays a chime"</string>
     <string name="fh_puts_on_gpio_pin_7aaa">"puts %1$s on GPIO pin %2$s"</string>
     <string name="fh_raw_device_commands_can_reach_anything_the_firmw_b1c7" formatted="false">"raw device commands can reach anything the firmware exposes"</string>
     <string name="fh_reads_gpio_pin_changes_nothing_13b4">"reads GPIO pin %1$s, changes nothing"</string>
     <string name="fh_reconfigures_gpio_pin_on_the_expansion_header_7176">"reconfigures GPIO pin %1$s on the expansion header"</string>
-    <string name="fh_renames_the_proxmark_5_bluetooth_module_and_rebo_0489" formatted="false">"renames the Proxmark 5 Bluetooth module and reboots it"</string>
     <string name="fh_sends_a_raw_device_command_that_bypasses_the_nor_924c" formatted="false">"sends a raw device command that bypasses the normal tool checks"</string>
     <string name="fh_starts_a_wi_fi_scan_e611" formatted="false">"starts a Wi-Fi scan"</string>
-    <string name="fh_stops_proxmark_5_wi_fi_and_returns_to_bluetooth_ae11" formatted="false">"stops Proxmark 5 Wi-Fi and returns to Bluetooth only"</string>
     <string name="fh_types_a_keystroke_injection_script_into_the_conn_516f" formatted="false">"types a keystroke-injection script into the connected machine on its own"</string>
 </resources>

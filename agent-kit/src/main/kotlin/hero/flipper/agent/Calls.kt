@@ -85,6 +85,10 @@ data object AlertDevice : CoreCall {
     override val toolName = "alert_device"
     override val summary: String get() = L("Make the Flipper beep and blink")
 }
+data class Proxmark5Call(val operation: Pm5Operation) : CoreCall {
+    override val toolName = "proxmark5"
+    override val summary: String get() = L("Run Proxmark 5 operation %@", operation.auditName)
+}
 data class ForgePayload(val kind: PayloadKind, val description: String, val path: String) : CoreCall {
     override val toolName = "forge_payload"
     override val summary = L("Generate a %@ file from \"%@\" and write it to %@", kind.wire, description, path)
@@ -310,6 +314,25 @@ object ToolCatalog {
             "Press buttons on the Flipper like a finger would. Keys: up, down, left, right, ok, back; prefix with long_ for a long press.",
             objectSpec(mapOf("keys" to ("array" to "Sequence, at most 12"), "look_after" to ("boolean" to "Capture the screen afterwards, default true")), listOf("keys")),
         ),
+        spec(
+            "proxmark5",
+            "Control a directly connected Proxmark 5 over BLE BWM or Wi-Fi TCP. Actions: info, battery, ble_status, wifi_status, autooff_status, powersave_status, tune, hf14a_read (returns UID/ATQA/SAK plus a Flipper .nfc v4 template you can save with write_file), alert, rgb (r/g/b), ble_set_name (name, max 15 bytes), wifi_start (ssid, optional password/hostname/port), wifi_stop, autooff_set (enabled, idle_seconds, unplug), powersave_set (enabled).",
+            mapOf(
+                "action" to ("string" to "Proxmark 5 action"),
+                "r" to ("integer" to "RGB red channel (0..255) for rgb"),
+                "g" to ("integer" to "RGB green channel (0..255) for rgb"),
+                "b" to ("integer" to "RGB blue channel (0..255) for rgb"),
+                "name" to ("string" to "New BLE advertising name (1..15 bytes) for ble_set_name"),
+                "ssid" to ("string" to "Wi-Fi SSID for wifi_start"),
+                "password" to ("string" to "Wi-Fi password for wifi_start"),
+                "hostname" to ("string" to "Hostname for wifi_start, default Proxmark5"),
+                "port" to ("integer" to "TCP port (1..65535) for wifi_start, default 18888"),
+                "enabled" to ("boolean" to "Boolean toggle for autooff_set or powersave_set"),
+                "idle_seconds" to ("integer" to "Idle auto-off seconds (0..604800) for autooff_set"),
+                "unplug" to ("boolean" to "Power off on USB unplug for autooff_set"),
+            ),
+            listOf("action"),
+        ),
     )
 }
 
@@ -375,6 +398,25 @@ object RiskAssessor {
         is DownloadResource -> pathWrite(call.path, L("writes a file downloaded from the internet"))
         is ForgePayload -> pathWrite(call.path, L("writes a generated file"))
         AlertDevice -> low(L("beeps and blinks so you can find the device"))
+        is Proxmark5Call -> when (call.operation) {
+            Pm5Operation.Info, Pm5Operation.Battery, Pm5Operation.BleStatus,
+            Pm5Operation.WifiStatus, Pm5Operation.AutooffStatus, Pm5Operation.PowersaveStatus ->
+                low(L("read-only"))
+            Pm5Operation.Alert, is Pm5Operation.Rgb ->
+                low(L("flashes the Proxmark 5 LED or plays a chime"))
+            Pm5Operation.Tune ->
+                RiskAssessment(RiskLevel.Medium, listOf(L("energizes the Proxmark 5 LF and HF antennas to measure tuning")))
+            Pm5Operation.Hf14aRead ->
+                RiskAssessment(RiskLevel.Medium, listOf(L("energizes the Proxmark 5 13.56 MHz field to read an ISO 14443-A tag")))
+            is Pm5Operation.BleSetName ->
+                RiskAssessment(RiskLevel.Medium, listOf(L("renames the Proxmark 5 Bluetooth module and reboots it")))
+            Pm5Operation.WifiStop ->
+                RiskAssessment(RiskLevel.Medium, listOf(L("stops Proxmark 5 Wi-Fi and returns to Bluetooth only")))
+            is Pm5Operation.AutooffSet, is Pm5Operation.PowersaveSet ->
+                RiskAssessment(RiskLevel.Medium, listOf(L("changes Proxmark 5 power settings")))
+            is Pm5Operation.WifiStart ->
+                RiskAssessment(RiskLevel.High, listOf(L("connects the Proxmark 5 to Wi-Fi and opens a TCP control port")))
+        }
         is DeletePath -> {
             val normalized = normalizedOrNull(call.path)
             val depth = normalized?.split('/')?.count { it.isNotEmpty() } ?: 0
@@ -534,6 +576,73 @@ private fun parseCore(name: String, args: JSONObject, edition: AgentEdition): Ag
             if (!target.lowercase().endsWith(".${kind.fileExtension}")) target += ".${kind.fileExtension}"
             ForgePayload(kind, description, target)
         }
+        "proxmark5" -> parseProxmark5(args)
         else -> null
     }
+}
+
+private fun parseProxmark5(args: JSONObject): Proxmark5Call {
+    fun intArg(key: String, min: Long, max: Long): Long? {
+        if (!args.has(key)) return null
+        val number = args.get(key) as? Number ?: throw ToolError.BadArguments("$key must be an integer from $min to $max")
+        val value = number.toLong()
+        if (number.toDouble() != value.toDouble() || value !in min..max) {
+            throw ToolError.BadArguments("$key must be an integer from $min to $max")
+        }
+        return value
+    }
+    fun optBool(key: String): Boolean? {
+        if (!args.has(key)) return null
+        return args.get(key) as? Boolean ?: throw ToolError.BadArguments("$key must be a boolean")
+    }
+    val action = args.stringArg("action")
+    val op = when (action) {
+        "info" -> Pm5Operation.Info
+        "battery" -> Pm5Operation.Battery
+        "ble_status" -> Pm5Operation.BleStatus
+        "wifi_status" -> Pm5Operation.WifiStatus
+        "autooff_status" -> Pm5Operation.AutooffStatus
+        "powersave_status" -> Pm5Operation.PowersaveStatus
+        "tune" -> Pm5Operation.Tune
+        "hf14a_read" -> Pm5Operation.Hf14aRead
+        "alert" -> Pm5Operation.Alert
+        "rgb" -> {
+            val r = intArg("r", 0, 255)?.toInt()
+            val g = intArg("g", 0, 255)?.toInt()
+            val b = intArg("b", 0, 255)?.toInt()
+            if (r == null || g == null || b == null) {
+                throw ToolError.BadArguments("rgb requires integer r, g, b (0..255)")
+            }
+            Pm5Operation.Rgb(r, g, b)
+        }
+        "ble_set_name" -> {
+            val newName = args.stringArg("name")
+            if (newName.isEmpty() || newName.encodeToByteArray().size > Pm5Command.BWM_BLE_NAME_MAX_LEN) {
+                throw ToolError.BadArguments("name must be 1 to ${Pm5Command.BWM_BLE_NAME_MAX_LEN} bytes")
+            }
+            Pm5Operation.BleSetName(newName)
+        }
+        "wifi_start" -> {
+            val ssid = args.stringArg("ssid")
+            if (ssid.isEmpty()) throw ToolError.BadArguments("ssid cannot be empty")
+            val password = args.stringArg("password", optional = true)
+            val hostArg = args.stringArg("hostname", optional = true)
+            val hostname = hostArg.ifEmpty { "Proxmark5" }
+            val port = intArg("port", 1, 65535)?.toInt() ?: Pm5TcpTarget.DEFAULT_PORT
+            Pm5Operation.WifiStart(ssid, password, hostname, port)
+        }
+        "wifi_stop" -> Pm5Operation.WifiStop
+        "autooff_set" -> {
+            val enabled = optBool("enabled")
+            val idle = intArg("idle_seconds", 0, 604_800)
+            val unplug = optBool("unplug")
+            if (enabled == null && idle == null && unplug == null) {
+                throw ToolError.BadArguments("autooff_set requires enabled, idle_seconds, or unplug")
+            }
+            Pm5Operation.AutooffSet(enabled, idle, unplug)
+        }
+        "powersave_set" -> Pm5Operation.PowersaveSet(args.boolArg("enabled"))
+        else -> throw ToolError.BadArguments("unknown Proxmark 5 action '$action'")
+    }
+    return Proxmark5Call(op)
 }

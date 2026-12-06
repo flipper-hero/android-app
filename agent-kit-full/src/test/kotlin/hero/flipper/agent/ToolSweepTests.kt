@@ -70,8 +70,9 @@ class ToolSweepTests {
             gitHub = GitHubClient(http),
             appControls = controls,
             firmwareChecker = FirmwareUpdateChecker(http),
+            pm5 = FakePm5(),
             settings = { ApprovalSettings(engagement = engagement.state) },
-            edition = FullEdition.withPm5(FakePm5()),
+            edition = FullEdition,
         )
     }
 

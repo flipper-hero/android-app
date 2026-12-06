@@ -7,9 +7,7 @@
     <string name="fh_bad_kb_scripts_start_without_anyone_pressing_run_3969" formatted="false">"아무도 Run을 누르지 않아도 Bad KB 스크립트가 시작됩니다"</string>
     <string name="fh_capabilities_ca09" formatted="false">"기능"</string>
     <string name="fh_compile_the_last_lld_audit_entries_into_an_engag_0611">"최근 %1$s개의 감사 항목을 engagement 보고서로 정리합니다"</string>
-    <string name="fh_connect_to_a_flipper_or_proxmark_5_first_device_f50e" formatted="false">"먼저 Flipper 또는 Proxmark 5에 연결하세요 (기기 탭)"</string>
     <string name="fh_connect_via_flipper_bridge_e999" formatted="false">"Flipper 브리지로 연결"</string>
-    <string name="fh_could_not_read_pm5_status_0a11">"PM5 상태를 읽을 수 없습니다: %1$s"</string>
     <string name="fh_disarm_f26d" formatted="false">"해제"</string>
     <string name="fh_disarm_engagement_mode_4db4" formatted="false">"Engagement 모드 해제"</string>
     <string name="fh_drive_gpio_pin_5a0f">"GPIO 핀 %1$s를 %2$s로 설정합니다"</string>
@@ -25,16 +23,11 @@
     <string name="fh_hold_to_arm_427e" formatted="false">"길게 눌러 활성화"</string>
     <string name="fh_invalid_marauder_parameters_4499" formatted="false">"잘못된 Marauder 매개변수"</string>
     <string name="fh_marauder_did_not_accept_the_selected_target_fd09" formatted="false">"Marauder가 선택한 대상을 수락하지 않았습니다"</string>
-    <string name="fh_pm5_wi_fi_host_port_fb43" formatted="false">"PM5 Wi-Fi 호스트[:포트]"</string>
-    <string name="fh_proxmark_5_c0aa" formatted="false">"Proxmark 5"</string>
-    <string name="fh_proxmark_5_connection_was_lost_0d77" formatted="false">"Proxmark 5 연결이 끊어졌습니다"</string>
     <string name="fh_raw_commands_can_reach_anything_the_firmware_exp_0ead" formatted="false">"원시 명령은 일반 도구가 보호하는 경로를 포함해 펌웨어가 노출하는 모든 것에 닿습니다. 시작된 Bad KB 스크립트는 Flipper가 연결된 컴퓨터에 입력합니다."</string>
     <string name="fh_raw_device_commands_rpc_raw_3fef" formatted="false">"원시 장치 명령(rpc_raw)"</string>
     <string name="fh_read_the_level_of_gpio_pin_1455">"GPIO 핀 %1$s의 레벨을 읽습니다"</string>
     <string name="fh_run_marauder_operation_1e9a">"Marauder 작업 %1$s 실행"</string>
-    <string name="fh_run_proxmark_5_operation_90f2">"Proxmark 5 작업 %1$s 실행"</string>
     <string name="fh_run_actions_without_prompts_f82f" formatted="false">"묻지 않고 작업 실행"</string>
-    <string name="fh_scan_proxmark_5_bluetooth_98d6" formatted="false">"Proxmark 5 스캔 (블루투스)"</string>
     <string name="fh_scope_4651" formatted="false">"범위"</string>
     <string name="fh_scope_note_e_g_client_name_or_location_68b9" formatted="false">"범위 메모, 예: 고객명이나 장소"</string>
     <string name="fh_send_the_raw_device_command_fa8f">"원시 장치 명령 %1$s를 보냅니다"</string>
@@ -43,25 +36,17 @@
     <string name="fh_shown_on_the_banner_and_given_to_the_agent_so_it_213e" formatted="false">"배너에 표시되고 에이전트에게 전달되어 무엇이 범위 안인지 알 수 있습니다."</string>
     <string name="fh_start_bad_kb_scripts_badusb_execute_d60c" formatted="false">"Bad KB 스크립트 시작(badusb_execute)"</string>
     <string name="fh_start_the_bad_kb_script_on_the_flipper_now_6823">"Flipper에서 Bad KB 스크립트 %1$s를 지금 시작합니다"</string>
-    <string name="fh_stop_pm5_scan_b6b4" formatted="false">"PM5 검색 중지"</string>
     <string name="fh_the_agent_runs_actions_without_asking_scope_c12b">"에이전트가 묻지 않고 작업을 실행합니다. 범위: %1$s"</string>
     <string name="fh_the_agent_runs_actions_without_asking_stay_in_sc_e413" formatted="false">"에이전트가 묻지 않고 작업을 실행합니다. 범위를 벗어나지 마세요."</string>
     <string name="fh_captures_nearby_wi_fi_traffic_61ae" formatted="false">"주변 Wi-Fi 트래픽을 캡처합니다"</string>
-    <string name="fh_changes_proxmark_5_power_settings_2da7" formatted="false">"Proxmark 5 전원 설정을 변경합니다"</string>
-    <string name="fh_connects_the_proxmark_5_to_wi_fi_and_opens_a_tcp_88df" formatted="false">"Proxmark 5를 Wi-Fi에 연결하고 TCP 제어 포트를 엽니다"</string>
     <string name="fh_drives_gpio_pin_from_the_expansion_header_9f9d">"확장 헤더의 GPIO 핀 %1$s를 구동합니다"</string>
     <string name="fh_ends_engagement_mode_the_agent_asks_again_ecef" formatted="false">"Engagement 모드를 종료합니다; 에이전트가 다시 묻습니다"</string>
-    <string name="fh_energizes_the_proxmark_5_13_56_mhz_field_to_read_e794" formatted="false">"ISO 14443-A 태그를 읽기 위해 Proxmark 5 13.56 MHz 필드를 활성화합니다"</string>
-    <string name="fh_energizes_the_proxmark_5_lf_and_hf_antennas_to_m_2087" formatted="false">"튜닝 측정을 위해 Proxmark 5 LF 및 HF 안테나에 전력을 공급합니다"</string>
     <string name="fh_engaged_325e" formatted="false">"Engagement"</string>
-    <string name="fh_flashes_the_proxmark_5_led_or_plays_a_chime_dd12" formatted="false">"Proxmark 5 LED를 깜빡이거나 알림음을 울립니다"</string>
     <string name="fh_puts_on_gpio_pin_7aaa">"GPIO 핀 %1$s에 %2$s를 출력합니다"</string>
     <string name="fh_raw_device_commands_can_reach_anything_the_firmw_b1c7" formatted="false">"원시 장치 명령은 펌웨어가 노출하는 모든 것에 닿을 수 있습니다"</string>
     <string name="fh_reads_gpio_pin_changes_nothing_13b4">"GPIO 핀 %1$s를 읽습니다. 변경은 없습니다"</string>
     <string name="fh_reconfigures_gpio_pin_on_the_expansion_header_7176">"확장 헤더의 GPIO 핀 %1$s를 재구성합니다"</string>
-    <string name="fh_renames_the_proxmark_5_bluetooth_module_and_rebo_0489" formatted="false">"Proxmark 5 블루투스 모듈 이름을 변경하고 재부팅합니다"</string>
     <string name="fh_sends_a_raw_device_command_that_bypasses_the_nor_924c" formatted="false">"일반 도구 검사를 우회하는 원시 장치 명령을 보냅니다"</string>
     <string name="fh_starts_a_wi_fi_scan_e611" formatted="false">"Wi-Fi 검색을 시작합니다"</string>
-    <string name="fh_stops_proxmark_5_wi_fi_and_returns_to_bluetooth_ae11" formatted="false">"Proxmark 5 Wi-Fi를 중지하고 블루투스 전용 모드로 돌아갑니다"</string>
     <string name="fh_types_a_keystroke_injection_script_into_the_conn_516f" formatted="false">"스스로 연결된 컴퓨터에 키 입력 주입 스크립트를 입력합니다"</string>
 </resources>

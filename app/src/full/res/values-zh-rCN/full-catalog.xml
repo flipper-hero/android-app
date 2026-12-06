@@ -7,9 +7,7 @@
     <string name="fh_bad_kb_scripts_start_without_anyone_pressing_run_3969" formatted="false">"Bad KB 脚本在无人按 Run 的情况下启动"</string>
     <string name="fh_capabilities_ca09" formatted="false">"能力"</string>
     <string name="fh_compile_the_last_lld_audit_entries_into_an_engag_0611">"将最近 %1$s 条审计条目汇总为 engagement 报告"</string>
-    <string name="fh_connect_to_a_flipper_or_proxmark_5_first_device_f50e" formatted="false">"请先连接 Flipper 或 Proxmark 5（设备标签页）"</string>
     <string name="fh_connect_via_flipper_bridge_e999" formatted="false">"通过 Flipper 桥接连接"</string>
-    <string name="fh_could_not_read_pm5_status_0a11">"无法读取 PM5 状态：%1$s"</string>
     <string name="fh_disarm_f26d" formatted="false">"解除"</string>
     <string name="fh_disarm_engagement_mode_4db4" formatted="false">"解除 Engagement 模式"</string>
     <string name="fh_drive_gpio_pin_5a0f">"将 GPIO 引脚 %1$s 置为 %2$s"</string>
@@ -25,16 +23,11 @@
     <string name="fh_hold_to_arm_427e" formatted="false">"长按以启用"</string>
     <string name="fh_invalid_marauder_parameters_4499" formatted="false">"Marauder 参数无效"</string>
     <string name="fh_marauder_did_not_accept_the_selected_target_fd09" formatted="false">"Marauder 未接受所选目标"</string>
-    <string name="fh_pm5_wi_fi_host_port_fb43" formatted="false">"PM5 Wi-Fi 主机[:端口]"</string>
-    <string name="fh_proxmark_5_c0aa" formatted="false">"Proxmark 5"</string>
-    <string name="fh_proxmark_5_connection_was_lost_0d77" formatted="false">"与 Proxmark 5 的连接已断开"</string>
     <string name="fh_raw_commands_can_reach_anything_the_firmware_exp_0ead" formatted="false">"原始命令可以访问固件暴露的一切，包括普通工具所保护的路径。已启动的 Bad KB 脚本会向 Flipper 所连接的电脑输入按键。"</string>
     <string name="fh_raw_device_commands_rpc_raw_3fef" formatted="false">"原始设备命令（rpc_raw）"</string>
     <string name="fh_read_the_level_of_gpio_pin_1455">"读取 GPIO 引脚 %1$s 的电平"</string>
     <string name="fh_run_marauder_operation_1e9a">"运行 Marauder 操作 %1$s"</string>
-    <string name="fh_run_proxmark_5_operation_90f2">"运行 Proxmark 5 操作 %1$s"</string>
     <string name="fh_run_actions_without_prompts_f82f" formatted="false">"不经提示执行操作"</string>
-    <string name="fh_scan_proxmark_5_bluetooth_98d6" formatted="false">"扫描 Proxmark 5（蓝牙）"</string>
     <string name="fh_scope_4651" formatted="false">"范围"</string>
     <string name="fh_scope_note_e_g_client_name_or_location_68b9" formatted="false">"范围备注，如客户或地点"</string>
     <string name="fh_send_the_raw_device_command_fa8f">"发送原始设备命令 %1$s"</string>
@@ -43,25 +36,17 @@
     <string name="fh_shown_on_the_banner_and_given_to_the_agent_so_it_213e" formatted="false">"显示在横幅上并提供给智能体，让它知道什么在范围内。"</string>
     <string name="fh_start_bad_kb_scripts_badusb_execute_d60c" formatted="false">"启动 Bad KB 脚本（badusb_execute）"</string>
     <string name="fh_start_the_bad_kb_script_on_the_flipper_now_6823">"立即在 Flipper 上启动 Bad KB 脚本 %1$s"</string>
-    <string name="fh_stop_pm5_scan_b6b4" formatted="false">"停止扫描 PM5"</string>
     <string name="fh_the_agent_runs_actions_without_asking_scope_c12b">"智能体将不经询问执行操作。范围：%1$s"</string>
     <string name="fh_the_agent_runs_actions_without_asking_stay_in_sc_e413" formatted="false">"智能体将不经询问执行操作。请保持在范围内。"</string>
     <string name="fh_captures_nearby_wi_fi_traffic_61ae" formatted="false">"捕获附近的 Wi-Fi 流量"</string>
-    <string name="fh_changes_proxmark_5_power_settings_2da7" formatted="false">"更改 Proxmark 5 电源设置"</string>
-    <string name="fh_connects_the_proxmark_5_to_wi_fi_and_opens_a_tcp_88df" formatted="false">"将 Proxmark 5 连接到 Wi-Fi 并打开 TCP 控制端口"</string>
     <string name="fh_drives_gpio_pin_from_the_expansion_header_9f9d">"驱动扩展排针上的 GPIO 引脚 %1$s"</string>
     <string name="fh_ends_engagement_mode_the_agent_asks_again_ecef" formatted="false">"结束 Engagement 模式；智能体将重新询问"</string>
-    <string name="fh_energizes_the_proxmark_5_13_56_mhz_field_to_read_e794" formatted="false">"开启 Proxmark 5 的 13.56 MHz 磁场以读取 ISO 14443-A 标签"</string>
-    <string name="fh_energizes_the_proxmark_5_lf_and_hf_antennas_to_m_2087" formatted="false">"为 Proxmark 5 的 LF 和 HF 天线供电以测量调谐"</string>
     <string name="fh_engaged_325e" formatted="false">"测试会话"</string>
-    <string name="fh_flashes_the_proxmark_5_led_or_plays_a_chime_dd12" formatted="false">"闪烁 Proxmark 5 LED 或播放提示音"</string>
     <string name="fh_puts_on_gpio_pin_7aaa">"将 %1$s 施加到 GPIO 引脚 %2$s"</string>
     <string name="fh_raw_device_commands_can_reach_anything_the_firmw_b1c7" formatted="false">"原始设备命令可以访问固件暴露的一切"</string>
     <string name="fh_reads_gpio_pin_changes_nothing_13b4">"读取 GPIO 引脚 %1$s，不做任何更改"</string>
     <string name="fh_reconfigures_gpio_pin_on_the_expansion_header_7176">"重新配置扩展排针上的 GPIO 引脚 %1$s"</string>
-    <string name="fh_renames_the_proxmark_5_bluetooth_module_and_rebo_0489" formatted="false">"重命名 Proxmark 5 蓝牙模块并重启它"</string>
     <string name="fh_sends_a_raw_device_command_that_bypasses_the_nor_924c" formatted="false">"发送绕过常规工具检查的原始设备命令"</string>
     <string name="fh_starts_a_wi_fi_scan_e611" formatted="false">"启动 Wi-Fi 扫描"</string>
-    <string name="fh_stops_proxmark_5_wi_fi_and_returns_to_bluetooth_ae11" formatted="false">"关闭 Proxmark 5 的 Wi-Fi 并仅恢复蓝牙模式"</string>
     <string name="fh_types_a_keystroke_injection_script_into_the_conn_516f" formatted="false">"自行向所连接的电脑输入按键注入脚本"</string>
 </resources>

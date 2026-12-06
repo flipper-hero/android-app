@@ -77,20 +77,24 @@ internal fun BrandHeader(
 ) {
     val context = LocalContext.current
     val dotColor = when {
-        model.connected -> HeroOk
-        model.scanning || model.connection.startsWith("Connecting") -> HeroAccent
+        model.connected || model.pm5.connected -> HeroOk
+        model.scanning || model.connection.startsWith("Connecting") || model.pm5.scanning || model.pm5.connecting -> HeroAccent
         else -> Color.Gray
     }
     val statusLine = when {
         model.connected -> {
             val battery = model.batterySummary.takeIf { it.isNotBlank() && it != "unknown" }
-            if (battery != null) "${model.deviceTitle} · $battery" else model.deviceTitle
+            val flipperPart = if (battery != null) "${model.deviceTitle} · $battery" else model.deviceTitle
+            if (model.pm5.connected) "$flipperPart · PM5" else flipperPart
         }
+        model.pm5.connected -> model.pm5.connectionLabel.ifEmpty { "Proxmark 5" }
         model.connection.startsWith("Connecting to ") -> {
             val target = model.connection.removePrefix("Connecting to ")
             t(context, "connecting to %@", target)
         }
-        model.scanning -> t(context, "searching")
+        model.pm5.connecting && model.pm5.connectionLabel.isNotBlank() ->
+            t(context, "connecting to %@", model.pm5.connectionLabel)
+        model.scanning || model.pm5.scanning -> t(context, "searching")
         else -> t(context, "not connected")
     }
     Column(Modifier.fillMaxWidth().background(HeroBackground)) {
